@@ -16,6 +16,7 @@ import {
   organizationProvider,
   teamProvider,
   templateProvider,
+  workflowStateProvider,
 } from "./linear/providers.ts";
 import { resourcesIn } from "./manifests.ts";
 
@@ -31,6 +32,7 @@ function kindsFor(env: NodeJS.ProcessEnv): Kinds {
       templateProvider(linear),
       emailIntakeAddressProvider(linear),
       gitAutomationStateProvider(linear),
+      workflowStateProvider(linear),
     ],
     manual: manualKinds(linear),
   };

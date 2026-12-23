@@ -179,6 +179,30 @@ export function gitAutomationStateProvider(linear: LinearClient): Provider {
   };
 }
 
+// A status in a team's workflow, found by team and name.
+export function workflowStateProvider(linear: LinearClient): Provider {
+  return {
+    kind: "WorkflowState",
+    references: referencesOf,
+    faults: (resource, ids) => unknownFields(linear, inputOf(resource, ids), "WorkflowStateCreateInput"),
+    async find(resource, ids) {
+      const { teamId } = inputOf(resource, ids) as { teamId: string };
+      const states = await linear.workflowStates({ filter: { team: { id: { eq: teamId } }, name: { eq: String(resource.spec.name) } } });
+      return live(states.nodes[0]);
+    },
+    read: async (id) => live(await linear.workflowState(id).catch(() => null)),
+    async create(resource, ids) {
+      const payload = await linear.createWorkflowState(inputOf(resource, ids) as never);
+      return live(await payload.workflowState)!;
+    },
+    async update(id, resource, ids) {
+      const { teamId, type, ...input } = inputOf(resource, ids);
+      const payload = await linear.updateWorkflowState(id, input as never);
+      return live(await payload.workflowState)!;
+    },
+  };
+}
+
 // A team's email intake address. Linear generates the address itself; a team has at most one
 // address of each type, so team and type find it.
 export function emailIntakeAddressProvider(linear: LinearClient): Provider {

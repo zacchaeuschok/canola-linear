@@ -19,6 +19,7 @@ before anything is written. `team` and `parent` name other resources and become 
 | `Team` | `TeamUpdateInput` | `linear/*.yaml` |
 | `IssueLabel` | `IssueLabelCreateInput` | `linear/*.yaml` |
 | `Template` | `TemplateCreateInput` | `linear/*.yaml` |
+| `WorkflowState` | `WorkflowStateCreateInput` | `linear/*.yaml` |
 | `EmailIntakeAddress` | `EmailIntakeAddressCreateInput` | `linear/*.yaml` |
 | `GitAutomationState` | `GitAutomationStateCreateInput`, with `state` naming a status | `linear/*.yaml` |
 | `AgentSkill` | `AgentSkillCreateInput` | `.agents/skills/<name>/SKILL.md`, the Agent Skills standard |
