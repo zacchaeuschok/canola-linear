@@ -36,6 +36,16 @@ instructions. Once the steps are done, `canola complete <address>` records it, a
 listing it until the repo changes it again. The API can read Automations, so `complete` refuses
 one that is not in Linear yet, and `plan` lists it again if it is deleted.
 
+## Admission policy
+
+Anything can reach a team's Triage: Slack, email intake, meeting notes, people. The Workstream
+label group decides what the team keeps, the way an admission policy decides what a Kubernetes
+API server accepts. Each label's description says what it covers, what is tracked and what is
+not, and an agent skill such as `examples/engineering/.agents/skills/triage` admits an issue
+only when it fits one Track rule and no Not rule. Everything else is declined to Canceled with
+the rule it failed. A team that tracks only product work starts from `examples/engineering`; a
+team that tracks the whole company adds workstreams for partners, funding, hiring and the rest.
+
 ## Configuration repo
 
 ```

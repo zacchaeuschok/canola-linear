@@ -1,0 +1,34 @@
+# An admission policy for a team that tracks only product work. Triage declines anything from
+# intake that fits no workstream's Track rule, so company work filed by mistake never lands in
+# the backlog. Replace ENG with your team's key.
+kind: IssueLabel
+name: workstream
+spec:
+  team: ENG
+  name: Workstream
+  isGroup: true
+  description: "The kind of work an issue is, and what this workspace tracks. One per issue."
+---
+kind: IssueLabel
+name: workstream-bug
+spec:
+  team: ENG
+  parent: workstream
+  name: Bug
+  description: "Something in the product does not work as it should. Track: anything a user or test can reproduce. Not: questions answered in chat."
+---
+kind: IssueLabel
+name: workstream-feature
+spec:
+  team: ENG
+  parent: workstream
+  name: Feature
+  description: "New or changed behaviour someone asked for. Track: requests with a user and a reason. Not: ideas nobody is asking for yet."
+---
+kind: IssueLabel
+name: workstream-platform
+spec:
+  team: ENG
+  parent: workstream
+  name: Platform
+  description: "How the code is built, shipped, hosted or watched. Track: outages, deploy problems, upgrades and cost. Not: alerts that cleared on their own."
