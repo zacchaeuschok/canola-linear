@@ -30,5 +30,10 @@ export interface Provider {
   update(id: string, resource: Resource, ids: Ids): Promise<Live>;
 }
 
-// A kind the API cannot read or write. Plans list it with what a person must do instead.
-export type ManualKind = { kind: string; manual: (resource: Resource) => string };
+// A kind the API cannot write. Plans list it with the steps a person takes instead, until they
+// complete it. find, where the API can read the kind, shows whether the steps were taken.
+export type ManualKind = {
+  kind: string;
+  steps(resource: Resource): string;
+  find?(resource: Resource): Promise<Live | null>;
+};

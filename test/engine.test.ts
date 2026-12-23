@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { adopt, apply, ordered, planFor, type Kinds } from "../src/engine/plan.ts";
+import { adopt, apply, complete, ordered, planFor, type Kinds } from "../src/engine/plan.ts";
 import type { Live, Provider, Resource } from "../src/engine/resource.ts";
 import { hashOf, stateAt, type State } from "../src/engine/state.ts";
 
@@ -68,9 +68,32 @@ describe("engine", () => {
     expect(state.resources["Label/infra"].id).toBe("id9");
   });
 
-  it("lists manual kinds as steps for a person", async () => {
-    const kinds: Kinds = { providers: [], manual: [{ kind: "Guidance", manual: () => "paste it" }] };
-    const [action] = await planFor([{ kind: "Guidance", name: "style", spec: {} }], kinds, { resources: {} });
-    expect(action).toMatchObject({ verb: "manual", note: "paste it" });
+  it("lists manual steps until a person completes them, and again when the repo changes them", async () => {
+    const kinds: Kinds = { providers: [], manual: [{ kind: "Guidance", steps: () => "paste it" }] };
+    const path = statePath();
+    const state = stateAt(path);
+    const style = { kind: "Guidance", name: "style", spec: { text: "short" } };
+    expect((await planFor([style], kinds, state))[0]).toMatchObject({ verb: "manual", note: "new", steps: "paste it" });
+    await complete("Guidance/style", [style], kinds, state, path);
+    expect((await planFor([style], kinds, state))[0].verb).toBe("none");
+    const changed = { ...style, spec: { text: "shorter" } };
+    expect((await planFor([changed], kinds, state))[0]).toMatchObject({ verb: "manual", note: "repo changed" });
+  });
+
+  it("completes a manual step only once it exists in Linear, and lists it again if it goes", async () => {
+    const existing = new Set<string>();
+    const kinds: Kinds = {
+      providers: [],
+      manual: [{ kind: "Automation", steps: () => "create it", find: async (r) => (existing.has(r.name) ? { id: "a1", version: "v1" } : null) }],
+    };
+    const path = statePath();
+    const state = stateAt(path);
+    const sort = { kind: "Automation", name: "sort", spec: {} };
+    await expect(complete("Automation/sort", [sort], kinds, state, path)).rejects.toThrow(/not in Linear yet/);
+    existing.add("sort");
+    await complete("Automation/sort", [sort], kinds, state, path);
+    expect(state.resources["Automation/sort"].id).toBe("a1");
+    existing.clear();
+    expect((await planFor([sort], kinds, state))[0]).toMatchObject({ verb: "manual", note: "gone from Linear" });
   });
 });

@@ -7,9 +7,11 @@ export type Action = {
   address: Address;
   resource: Resource;
   // create: not in Linear yet. update: the repo changed, or someone changed it in Linear (drift).
+  // manual: a person must take steps, then run complete.
   verb: "create" | "update" | "none" | "manual";
   drift: boolean;
   note: string;
+  steps: string;
 };
 
 export type Kinds = { providers: Provider[]; manual: ManualKind[] };
@@ -59,20 +61,22 @@ export async function planFor(resources: Resource[], kinds: Kinds, state: State)
   for (const resource of ordered(resources, kinds)) {
     const address = addressOf(resource);
     const provider = providerFor(resource.kind, kinds);
-    if ("manual" in provider) {
-      actions.push({ address, resource, verb: "manual", drift: false, note: provider.manual(resource) });
+    const entry = state.resources[address];
+    const changed = !entry || hashOf(resource) !== entry.hash;
+    if ("steps" in provider) {
+      const gone = !changed && provider.find ? !(await provider.find(resource)) : false;
+      const note = !entry ? "new" : changed ? "repo changed" : gone ? "gone from Linear" : "";
+      actions.push({ address, resource, verb: note ? "manual" : "none", drift: gone, note, steps: note ? provider.steps(resource) : "" });
       continue;
     }
-    const entry = state.resources[address];
     const live = entry ? await provider.read(entry.id, resource) : null;
     if (!live) {
-      actions.push({ address, resource, verb: "create", drift: false, note: entry ? "gone from Linear" : "new" });
+      actions.push({ address, resource, verb: "create", drift: false, note: entry ? "gone from Linear" : "new", steps: "" });
       continue;
     }
-    const changed = hashOf(resource) !== entry!.hash;
     const drift = live.version !== entry!.version;
     const note = changed && drift ? "repo changed, and changed in Linear since" : changed ? "repo changed" : drift ? "changed in Linear; apply restores the repo's version" : "";
-    actions.push({ address, resource, verb: changed || drift ? "update" : "none", drift, note });
+    actions.push({ address, resource, verb: changed || drift ? "update" : "none", drift, note, steps: "" });
   }
   return actions;
 }
@@ -105,6 +109,19 @@ export async function apply(actions: Action[], kinds: Kinds, state: State, state
   }
 }
 
+// Records that a person took a manual resource's steps, so plans stop listing it until the repo
+// changes it. Where the API can read the kind, the resource must exist in Linear first.
+export async function complete(address: Address, resources: Resource[], kinds: Kinds, state: State, statePath: string): Promise<void> {
+  const resource = resources.find((declared) => addressOf(declared) === address);
+  if (!resource) throw new Error(`the repo does not declare ${address}`);
+  const provider = providerFor(resource.kind, kinds);
+  if (!("steps" in provider)) throw new Error(`${address} is applied by canola, not by hand`);
+  const live = provider.find ? await provider.find(resource) : { id: "", version: "" };
+  if (!live) throw new Error(`${address} is not in Linear yet:\n${provider.steps(resource)}`);
+  state.resources[address] = { id: live.id, hash: hashOf(resource), version: live.version };
+  save(state, statePath);
+}
+
 // Adopts resources that already exist, matched by natural key, without changing them. The next
 // plan then shows where each differs from the repo.
 export async function adopt(resources: Resource[], kinds: Kinds, state: State, statePath: string): Promise<Address[]> {
@@ -113,7 +130,7 @@ export async function adopt(resources: Resource[], kinds: Kinds, state: State, s
   for (const resource of ordered(resources, kinds)) {
     const address = addressOf(resource);
     const provider = providerFor(resource.kind, kinds);
-    if ("manual" in provider || state.resources[address]) continue;
+    if ("steps" in provider || state.resources[address]) continue;
     const live = await provider.find(resource, ids);
     if (!live) continue;
     state.resources[address] = { id: live.id, hash: "", version: live.version };

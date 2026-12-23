@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // canola import: adopt what already exists in Linear. plan: show what apply would change.
 // apply: change Linear to match the repo, recording each change in canola.state.json.
+// complete: record that a person took the steps plan listed for a resource the API cannot write.
 import { join } from "node:path";
 import { LinearClient } from "@linear/sdk";
 import { Command } from "commander";
-import { adopt, apply, faultsIn, planFor, type Action, type Kinds } from "./engine/plan.ts";
+import { adopt, apply, complete, faultsIn, planFor, type Action, type Kinds } from "./engine/plan.ts";
 import { stateAt } from "./engine/state.ts";
 import { agentSkillProvider, issueLabelProvider, manualKinds, teamProvider, templateProvider } from "./linear/providers.ts";
 import { resourcesIn } from "./manifests.ts";
@@ -14,15 +15,18 @@ function kindsFor(env: NodeJS.ProcessEnv): Kinds {
   const linear = new LinearClient({ apiKey: env.LINEAR_API_KEY });
   return {
     providers: [teamProvider(linear), issueLabelProvider(linear), agentSkillProvider(linear), templateProvider(linear)],
-    manual: manualKinds,
+    manual: manualKinds(linear),
   };
 }
 
-// One line per action. A manual step shows only its first line here; apply prints it in full.
 function lineOf(action: Action): string {
   const mark = { create: "+", update: "~", none: " ", manual: "!" }[action.verb];
-  const note = action.note.split("\n")[0].replace(/:$/, "");
-  return `${mark} ${action.address}${note ? `  (${note})` : ""}`;
+  return `${mark} ${action.address}${action.note ? `  (${action.note})` : ""}`;
+}
+
+function stepsIn(actions: Action[]): string {
+  const manual = actions.filter((action) => action.verb === "manual");
+  return manual.length ? `\nSet by hand:\n${manual.map((action) => `\n${action.address}\n${action.steps}`).join("\n")}` : "";
 }
 
 const program = new Command("canola").option("--root <path>", "folder holding linear/ and .agents/skills", process.cwd());
@@ -46,6 +50,7 @@ async function planned() {
 program.command("plan").description("Show what apply would change").action(async () => {
   const { actions, faults } = await planned();
   console.log(actions.filter((action) => action.verb !== "none").map(lineOf).join("\n") || "  Linear matches the repo.");
+  if (stepsIn(actions)) console.log(stepsIn(actions));
   if (faults.length) {
     console.log(`\nFaults:\n${faults.map((fault) => `  ${fault}`).join("\n")}`);
     process.exitCode = 1;
@@ -56,9 +61,17 @@ program.command("apply").description("Change Linear to match the repo").action(a
   const { kinds, state, statePath, actions, faults } = await planned();
   if (faults.length) throw new Error(`fix these first:\n${faults.join("\n")}`);
   await apply(actions, kinds, state, statePath, (action) => console.log(lineOf(action)));
-  const manual = actions.filter((action) => action.verb === "manual");
-  if (manual.length) console.log(`\nSet by hand:\n${manual.map((action) => `\n${action.address}: ${action.note}`).join("\n")}`);
+  if (stepsIn(actions)) console.log(stepsIn(actions));
 });
+
+program
+  .command("complete <address>")
+  .description("Record that the steps plan listed for a resource were taken in Linear")
+  .action(async (address: string) => {
+    const { root, state: statePath } = paths();
+    await complete(address, resourcesIn(root), kindsFor(process.env), stateAt(statePath), statePath);
+    console.log(`  completed ${address}`);
+  });
 
 program.parseAsync().catch((error) => {
   console.error(`canola: ${error.message}`);

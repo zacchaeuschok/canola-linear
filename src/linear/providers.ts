@@ -122,12 +122,38 @@ export function templateProvider(linear: LinearClient): Provider {
   };
 }
 
-// Linear's API cannot set workspace guidance or create Automations.
-export const manualKinds: ManualKind[] = [
-  { kind: "WorkspaceGuidance", manual: (resource) => `paste into Settings → AI & agents → Linear Agent → Workspace guidance:\n\n${resource.spec.text}` },
-  {
-    kind: "Automation",
-    manual: (resource) =>
-      `create in team settings → Automations: "${resource.spec.name}", trigger: ${resource.spec.trigger}, instructions: ${resource.spec.instructions}`,
-  },
-];
+// Linear's API cannot set workspace guidance or create Automations. It can read a team's
+// Automations, which Linear's schema calls loops, so canola checks those by name.
+export function manualKinds(linear: LinearClient): ManualKind[] {
+  const done = (resource: Resource) => `Then run: canola complete ${resource.kind}/${resource.name}`;
+  return [
+    {
+      kind: "WorkspaceGuidance",
+      steps: (resource) =>
+        [
+          "In Linear, open Settings → AI & agents → Linear Agent → Workspace guidance.",
+          "Replace the text with:",
+          "",
+          String(resource.spec.text).trim(),
+          "",
+          done(resource),
+        ].join("\n"),
+    },
+    {
+      kind: "Automation",
+      steps: (resource) =>
+        [
+          `In Linear, open the ${resource.spec.team} team's settings → Automations → New automation.`,
+          `Name: ${resource.spec.name}`,
+          `Trigger: ${resource.spec.trigger}`,
+          `Instructions: ${resource.spec.instructions}`,
+          done(resource),
+        ].join("\n"),
+      async find(resource) {
+        const teams = await linear.teams({ filter: { key: { eq: String(resource.spec.team) } } });
+        const loops = (await teams.nodes[0]?.loops({ first: 100 }))?.nodes ?? [];
+        return live(loops.find((loop) => loop.name === resource.spec.name));
+      },
+    },
+  ];
+}

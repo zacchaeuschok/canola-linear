@@ -19,10 +19,17 @@ before anything is written. `team` and `parent` name other resources and become 
 | `IssueLabel` | `IssueLabelCreateInput` | `linear/*.yaml` |
 | `Template` | `TemplateCreateInput` | `linear/*.yaml` |
 | `AgentSkill` | `AgentSkillCreateInput` | `.agents/skills/<name>/SKILL.md`, the Agent Skills standard |
-| `WorkspaceGuidance`, `Automation` | none: Linear's API cannot set these | `linear/*.yaml`, listed as manual steps |
+| `WorkspaceGuidance` | `text` | `linear/*.yaml`, set by hand |
+| `Automation` | `team`, `name`, `trigger`, `instructions` | `linear/*.yaml`, set by hand |
 
 A skill's `metadata.title` and `metadata.team` become the Linear skill's title and team. The same
 files are where Linear's cloud coding agent looks for skills.
+
+Linear's API cannot write workspace guidance or Automations, so canola versions them and tells a
+person what to do. `plan` lists each one that is new or changed in the repo, with step-by-step
+instructions. Once the steps are done, `canola complete <address>` records it, and plans stop
+listing it until the repo changes it again. The API can read Automations, so `complete` refuses
+one that is not in Linear yet, and `plan` lists it again if it is deleted.
 
 ## Configuration repo
 
@@ -38,9 +45,10 @@ export LINEAR_API_KEY=lin_api_…   # a personal API key: skills and labels are 
 npx canola import                 # once: adopt what already exists
 npx canola plan
 npx canola apply
+npx canola complete Automation/sort   # after taking the steps plan listed
 ```
 
-`+` creates, `~` updates, `!` is a manual step. A resource someone changed in Linear shows as
+`+` creates, `~` updates, `!` is a step to take by hand. A resource someone changed in Linear shows as
 drift, and `apply` restores the repo's version. Canola never deletes.
 
 In CI, run `plan` on pull requests, and on merges to `main` run `apply` and commit
