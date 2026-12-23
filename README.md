@@ -15,18 +15,21 @@ before anything is written. `team` and `parent` name other resources and become 
 
 | Kind | Spec fields | Declared in |
 |---|---|---|
+| `Organization` | `OrganizationUpdateInput` | `linear/*.yaml` |
 | `Team` | `TeamUpdateInput` | `linear/*.yaml` |
 | `IssueLabel` | `IssueLabelCreateInput` | `linear/*.yaml` |
 | `Template` | `TemplateCreateInput` | `linear/*.yaml` |
 | `EmailIntakeAddress` | `EmailIntakeAddressCreateInput` | `linear/*.yaml` |
+| `GitAutomationState` | `GitAutomationStateCreateInput`, with `state` naming a status | `linear/*.yaml` |
 | `AgentSkill` | `AgentSkillCreateInput` | `.agents/skills/<name>/SKILL.md`, the Agent Skills standard |
 | `WorkspaceGuidance` | `text` | `linear/*.yaml`, set by hand |
+| `Setting` | `where`, `value` | `linear/*.yaml`, set by hand: any setting Linear's API cannot write |
 | `Automation` | `team`, `name`, `trigger`, `instructions` | `linear/*.yaml`, set by hand |
 
 A skill's `metadata.title` and `metadata.team` become the Linear skill's title and team. The same
 files are where Linear's cloud coding agent looks for skills.
 
-Linear's API cannot write workspace guidance or Automations, so canola versions them and tells a
+Linear's API cannot write workspace guidance, Automations or some settings, so canola versions them and tells a
 person what to do. `plan` lists each one that is new or changed in the repo, with step-by-step
 instructions. Once the steps are done, `canola complete <address>` records it, and plans stop
 listing it until the repo changes it again. The API can read Automations, so `complete` refuses

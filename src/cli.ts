@@ -7,14 +7,31 @@ import { LinearClient } from "@linear/sdk";
 import { Command } from "commander";
 import { adopt, apply, complete, faultsIn, planFor, type Action, type Kinds } from "./engine/plan.ts";
 import { stateAt } from "./engine/state.ts";
-import { agentSkillProvider, emailIntakeAddressProvider, issueLabelProvider, manualKinds, teamProvider, templateProvider } from "./linear/providers.ts";
+import {
+  agentSkillProvider,
+  emailIntakeAddressProvider,
+  gitAutomationStateProvider,
+  issueLabelProvider,
+  manualKinds,
+  organizationProvider,
+  teamProvider,
+  templateProvider,
+} from "./linear/providers.ts";
 import { resourcesIn } from "./manifests.ts";
 
 function kindsFor(env: NodeJS.ProcessEnv): Kinds {
   if (!env.LINEAR_API_KEY) throw new Error("Set LINEAR_API_KEY to a personal API key (Settings → Security & access → Personal API keys)");
   const linear = new LinearClient({ apiKey: env.LINEAR_API_KEY });
   return {
-    providers: [teamProvider(linear), issueLabelProvider(linear), agentSkillProvider(linear), templateProvider(linear), emailIntakeAddressProvider(linear)],
+    providers: [
+      organizationProvider(linear),
+      teamProvider(linear),
+      issueLabelProvider(linear),
+      agentSkillProvider(linear),
+      templateProvider(linear),
+      emailIntakeAddressProvider(linear),
+      gitAutomationStateProvider(linear),
+    ],
     manual: manualKinds(linear),
   };
 }

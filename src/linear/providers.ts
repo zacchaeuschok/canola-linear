@@ -24,11 +24,14 @@ function referencesOf(resource: Resource): string[] {
 const live = (entity: { id: string; updatedAt: Date } | undefined | null): Live | null =>
   entity ? { id: entity.id, version: entity.updatedAt.toISOString() } : null;
 
-// A team is never created by canola. Its spec holds team settings. Teams change for many reasons,
-// so its version is the hash of the settings canola manages, not its update time.
+// Settings on an entity canola never creates. Such entities change for many reasons, so their
+// version is the hash of the settings canola manages, not their update time.
+function settingsVersion(entity: object, resource: Resource): string {
+  const values = entity as Record<string, unknown>;
+  return createHash("sha256").update(JSON.stringify(Object.keys(resource.spec).sort().map((key) => [key, values[key] ?? null]))).digest("hex").slice(0, 16);
+}
+
 export function teamProvider(linear: LinearClient): Provider {
-  const version = (team: Record<string, unknown>, resource: Resource) =>
-    createHash("sha256").update(JSON.stringify(Object.keys(resource.spec).sort().map((key) => [key, team[key] ?? null]))).digest("hex").slice(0, 16);
   return {
     kind: "Team",
     references: () => [],
@@ -36,11 +39,11 @@ export function teamProvider(linear: LinearClient): Provider {
     async find(resource) {
       const teams = await linear.teams({ filter: { key: { eq: resource.name } } });
       const team = teams.nodes[0];
-      return team ? { id: team.id, version: version(team as unknown as Record<string, unknown>, resource) } : null;
+      return team ? { id: team.id, version: settingsVersion(team, resource) } : null;
     },
     async read(id, resource) {
       const team = await linear.team(id).catch(() => null);
-      return team ? { id: team.id, version: version(team as unknown as Record<string, unknown>, resource) } : null;
+      return team ? { id: team.id, version: settingsVersion(team, resource) } : null;
     },
     async create(resource) {
       throw new Error(`canola does not create teams; create ${resource.name} in Linear and run import`);
@@ -48,6 +51,28 @@ export function teamProvider(linear: LinearClient): Provider {
     async update(id, resource) {
       await linear.updateTeam(id, resource.spec);
       return (await this.read(id, resource))!;
+    },
+  };
+}
+
+// The workspace's own settings, such as Pulse summaries and project update reminders.
+export function organizationProvider(linear: LinearClient): Provider {
+  const current = async (resource: Resource) => {
+    const organization = await linear.organization;
+    return { id: organization.id, version: settingsVersion(organization, resource) };
+  };
+  return {
+    kind: "Organization",
+    references: () => [],
+    faults: (resource) => unknownFields(linear, resource.spec, "OrganizationUpdateInput"),
+    find: current,
+    read: (_id, resource) => current(resource),
+    async create() {
+      throw new Error("canola does not create workspaces; run import");
+    },
+    async update(_id, resource) {
+      await linear.updateOrganization(resource.spec);
+      return current(resource);
     },
   };
 }
@@ -122,6 +147,38 @@ export function templateProvider(linear: LinearClient): Provider {
   };
 }
 
+// Which status a pull request event moves a team's issues to. `state` names one of the team's
+// statuses. Only the team's default rule for each event is managed, not branch-specific ones.
+export function gitAutomationStateProvider(linear: LinearClient): Provider {
+  const team = async (resource: Resource) => (await linear.teams({ filter: { key: { eq: String(resource.spec.team) } } })).nodes[0];
+  const rules = async (resource: Resource) => (await (await team(resource))?.gitAutomationStates({ first: 50 }))?.nodes ?? [];
+  const inputFor = async (resource: Resource, ids: Ids): Promise<Record<string, unknown>> => {
+    const { state, ...rest } = inputOf(resource, ids);
+    const states = (await (await team(resource))!.states({ filter: { name: { eq: String(state) } } })).nodes;
+    if (!states[0]) throw new Error(`team ${resource.spec.team} has no status named ${state}`);
+    return { ...rest, stateId: states[0].id };
+  };
+  return {
+    kind: "GitAutomationState",
+    references: referencesOf,
+    async faults(resource, ids) {
+      const { state, ...rest } = inputOf(resource, ids);
+      return unknownFields(linear, { ...rest, stateId: state }, "GitAutomationStateCreateInput");
+    },
+    find: async (resource) => live((await rules(resource)).find((rule) => rule.event === resource.spec.event && !rule.targetBranch)),
+    read: async (id, resource) => live((await rules(resource)).find((rule) => rule.id === id)),
+    async create(resource, ids) {
+      const payload = await linear.createGitAutomationState((await inputFor(resource, ids)) as never);
+      return live(await payload.gitAutomationState)!;
+    },
+    async update(id, resource, ids) {
+      const { teamId, ...input } = await inputFor(resource, ids);
+      const payload = await linear.updateGitAutomationState(id, input as never);
+      return live(await payload.gitAutomationState)!;
+    },
+  };
+}
+
 // A team's email intake address. Linear generates the address itself; a team has at most one
 // address of each type, so team and type find it.
 export function emailIntakeAddressProvider(linear: LinearClient): Provider {
@@ -163,6 +220,10 @@ export function manualKinds(linear: LinearClient): ManualKind[] {
           "",
           done(resource),
         ].join("\n"),
+    },
+    {
+      kind: "Setting",
+      steps: (resource) => [`In Linear, open ${resource.spec.where}.`, `Set it to ${resource.spec.value}.`, done(resource)].join("\n"),
     },
     {
       kind: "Automation",
