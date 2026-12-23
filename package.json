@@ -1,0 +1,35 @@
+{
+  "name": "canola",
+  "version": "0.1.0",
+  "description": "Linear configuration as code: Agent Skills, labels, templates and team settings, planned and applied through Linear's API.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "canola": "dist/cli.js"
+  },
+  "scripts": {
+    "canola": "node src/cli.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "types": "tsc --noEmit",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@linear/sdk": "104.1.0",
+    "commander": "15.1.0",
+    "yaml": "2.8.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  }
+}
