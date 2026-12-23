@@ -122,6 +122,31 @@ export function templateProvider(linear: LinearClient): Provider {
   };
 }
 
+// A team's email intake address. Linear generates the address itself; a team has at most one
+// address of each type, so team and type find it.
+export function emailIntakeAddressProvider(linear: LinearClient): Provider {
+  return {
+    kind: "EmailIntakeAddress",
+    references: referencesOf,
+    faults: (resource, ids) => unknownFields(linear, inputOf(resource, ids), "EmailIntakeAddressCreateInput"),
+    async find(resource, ids) {
+      const { teamId } = inputOf(resource, ids) as { teamId?: string };
+      const addresses = await linear.emailIntakeAddresses({ first: 100 });
+      return live(addresses.nodes.find((address) => address.teamId === teamId && address.type === (resource.spec.type ?? "team")));
+    },
+    read: async (id) => live(await linear.emailIntakeAddress(id).catch(() => null)),
+    async create(resource, ids) {
+      const payload = await linear.createEmailIntakeAddress(inputOf(resource, ids) as never);
+      return live(await payload.emailIntakeAddress)!;
+    },
+    async update(id, resource, ids) {
+      const { type, ...input } = inputOf(resource, ids);
+      const payload = await linear.updateEmailIntakeAddress(id, input as never);
+      return live(await payload.emailIntakeAddress)!;
+    },
+  };
+}
+
 // Linear's API cannot set workspace guidance or create Automations. It can read a team's
 // Automations, which Linear's schema calls loops, so canola checks those by name.
 export function manualKinds(linear: LinearClient): ManualKind[] {

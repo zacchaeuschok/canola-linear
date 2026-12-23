@@ -18,6 +18,7 @@ before anything is written. `team` and `parent` name other resources and become 
 | `Team` | `TeamUpdateInput` | `linear/*.yaml` |
 | `IssueLabel` | `IssueLabelCreateInput` | `linear/*.yaml` |
 | `Template` | `TemplateCreateInput` | `linear/*.yaml` |
+| `EmailIntakeAddress` | `EmailIntakeAddressCreateInput` | `linear/*.yaml` |
 | `AgentSkill` | `AgentSkillCreateInput` | `.agents/skills/<name>/SKILL.md`, the Agent Skills standard |
 | `WorkspaceGuidance` | `text` | `linear/*.yaml`, set by hand |
 | `Automation` | `team`, `name`, `trigger`, `instructions` | `linear/*.yaml`, set by hand |
