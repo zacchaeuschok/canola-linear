@@ -47,10 +47,13 @@ one that is not in Linear yet, and `plan` lists it again if it is deleted.
 
 Each skill supplies the judgements for one kind of record. The protocol covers everything else.
 
-- `capture` takes a window of messages and meeting notes. It attaches each statement about work to
-  the issue it describes, found by the source's URL and then by search, or files new work in Triage.
-- `reconcile` takes every open issue, Triage included. It admits or declines issues in Triage,
-  sets each issue's fields from what its sources say now, and moves stuck work forward.
+- `capture` takes a window of messages and meeting notes, such as the last 70 minutes. It attaches
+  each statement about work to the issue it describes, found by the source's URL and then by
+  search, or files new work in Triage. It then runs `reconcile` on the issues that changed, and
+  stops early when the window is empty, so frequent runs stay cheap.
+- `reconcile` takes every open issue, Triage included, or the issues Capture names. It admits or
+  declines issues in Triage, sets each issue's fields from what its sources say now, and, over
+  every open issue, moves stuck work forward.
 - `report` takes every project. It adds issues to projects, creates, merges, completes and cancels
   projects, and posts each project's weekly update.
 
