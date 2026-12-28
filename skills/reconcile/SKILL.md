@@ -1,0 +1,33 @@
+---
+name: reconcile
+description: Admit or decline issues in Triage, then keep each open issue's fields matching what its sources say now, and move stuck work forward.
+metadata:
+  title: Reconcile
+---
+Make each issue in scope match what its sources say now. The scope is one issue in Triage, or every open issue outside Triage.
+
+## Admit or decline
+
+Do these steps only for an issue in Triage. The Workstream label descriptions are the admission policy: each says what is tracked and what is not.
+
+1. If an open issue already describes the same work, mark this one a duplicate of it and stop.
+2. Decline the issue when it fits no workstream's Track rule, matches a Not rule, or asks nothing of anyone: information, thanks, chatter or work already done. To decline, move it to Canceled with one comment that starts "Not tracked:" and names the rule it failed. Then stop.
+3. Otherwise admit it. Rewrite the title and description if they break the house style, keeping every fact and every link. Set exactly one Workstream label, then move the issue out of Triage to the team's first unstarted status.
+
+## Set the fields
+
+4. Read the issue, its comments, its attachments and its "Canola saved" line. Reread each attached source as it stands now.
+5. Work out the wanted values from the latest statement on each point:
+   - Status: Waiting when the work cannot move until someone outside the team answers, Done when a source says the work is done, otherwise leave it.
+   - Assignee: the member who took the work or was asked to do it.
+   - Priority and estimate: by the house style.
+   - Due date: only when a source states one.
+6. Save each value that differs, following the ownership rule, then rewrite the "Canola saved" line.
+
+## Move stuck work
+
+Do these steps only in the daily run.
+
+7. An issue is stuck when it is past its due date, Waiting with no change for three working days, unanswered two working days after someone outside the team asked, or started with no change for a week.
+8. For a stuck issue, draft the reply, reminder or next step in its Agent notes, ready to send, with links to its sources. Then comment once, mention the assignee, and ask one question with clear choices, such as: send the draft, set a new date, or drop it. Do not comment on the same issue again within five working days.
+9. When an issue stalls twice on the same open question, file that question as a new issue in Triage, naming who can decide and a date to decide by, and link the two issues.

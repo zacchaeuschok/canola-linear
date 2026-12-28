@@ -1,0 +1,17 @@
+## Protocol
+
+Several writers save to this Linear workspace: Canola's skills on Linear and on laptops, people, Git automations and integrations. Follow these rules on every save, so the writers never undo each other's work.
+
+1. Identity. The issue is the key for all work. Link a source to an issue by attaching the source's URL. Normalise a URL before you look it up or attach it:
+   - A chat link points at the first message of its thread, without query parameters.
+   - A meeting link points at the meeting's notes.
+2. Ownership. Each issue and project records the values Canola saved, in one line at the end of its Agent notes section: `Canola saved: status In Progress; assignee Sam Lee; priority High; estimate S; due 2027-01-08`.
+   - Change a field only when it is empty or still holds the value on that line.
+   - When the field holds another value, a person, a Git automation or an integration changed it after Canola. Leave it.
+   - After saving, rewrite the line with the values Canola now owns. Leave out fields Canola did not set.
+3. Admission. Create new work in Triage. Only the Reconcile skill admits or declines an issue in Triage.
+4. Runs. Read the current state of everything in your scope when you start, and ignore what triggered the run.
+   - Compare before every save, and save only what differs. A run that finds nothing new saves nothing.
+   - Leave issues in Triage alone unless your scope is that one issue.
+5. Partial writes. When a change takes several saves, make the first save the one that lets the next run find the change. When you create an issue for a source, put the source's URL in the description before attaching it.
+6. Sources are read-only. Never post in chat, send email or change meeting notes.

@@ -1,10 +1,16 @@
 # Canola
 
-Canola keeps a Linear team's configuration in a git repo and applies it through Linear's API, the
-way Terraform applies infrastructure: `import` adopts what exists, `plan` shows what would change,
-and `apply` makes the change and records it in `canola.state.json`.
+Canola keeps a Linear workspace matching the work its team discusses in chat, meetings and pull
+requests. It has two parts:
 
-This repo holds only the tool. Each team keeps its configuration in a repo of its own.
+- Three agent skills, Capture, Reconcile and Report, that Linear's agent or a laptop session runs.
+  Every skill ends with the protocol, the rules each writer follows when it saves to Linear.
+- A tool that keeps a team's Linear configuration in a git repo and applies it through Linear's
+  API, the way Terraform applies infrastructure: `import` adopts what exists, `plan` shows what
+  would change, and `apply` makes the change and records it in `canola.state.json`.
+
+This repo holds the skills, the protocol and the tool. Each team keeps its configuration in a repo
+of its own.
 
 ## Resources
 
@@ -22,13 +28,14 @@ before anything is written. `team` and `parent` name other resources and become 
 | `WorkflowState` | `WorkflowStateCreateInput` | `linear/*.yaml` |
 | `EmailIntakeAddress` | `EmailIntakeAddressCreateInput` | `linear/*.yaml` |
 | `GitAutomationState` | `GitAutomationStateCreateInput`, with `state` naming a status | `linear/*.yaml` |
-| `AgentSkill` | `AgentSkillCreateInput` | `.agents/skills/<name>/SKILL.md`, the Agent Skills standard |
+| `AgentSkill` | `AgentSkillCreateInput` | Canola's `skills/<name>/SKILL.md`, and the repo's `.agents/skills/<name>/SKILL.md`, in the Agent Skills standard |
 | `WorkspaceGuidance` | `text` | `linear/*.yaml`, set by hand |
 | `Setting` | `where`, `value` | `linear/*.yaml`, set by hand: any setting Linear's API cannot write |
 | `Automation` | `team`, `name`, `trigger`, `instructions` | `linear/*.yaml`, set by hand |
 
-A skill's `metadata.title` and `metadata.team` become the Linear skill's title and team. The same
-files are where Linear's cloud coding agent looks for skills.
+A skill's `metadata.title` and `metadata.team` become the Linear skill's title and team. A skill
+without a team belongs to the workspace. Canola adds `skills/protocol.md` to the end of every skill
+it applies, the repo's own included. A repo skill cannot share a name with one of Canola's.
 
 Linear's API cannot write workspace guidance, Automations or some settings, so canola versions them and tells a
 person what to do. `plan` lists each one that is new or changed in the repo, with step-by-step
@@ -36,22 +43,48 @@ instructions. Once the steps are done, `canola complete <address>` records it, a
 listing it until the repo changes it again. The API can read Automations, so `complete` refuses
 one that is not in Linear yet, and `plan` lists it again if it is deleted.
 
-## Admission policy
+## Skills
 
-Anything can reach a team's Triage: Slack, email intake, meeting notes, people. The Workstream
-label group decides what the team keeps, the way an admission policy decides what a Kubernetes
-API server accepts. Each label's description says what it covers, what is tracked and what is
-not, and an agent skill such as `examples/engineering/.agents/skills/triage` admits an issue
-only when it fits one Track rule and no Not rule. Everything else is declined to Canceled with
-the rule it failed. A team that tracks only product work starts from `examples/engineering`; a
-team that tracks the whole company adds workstreams for partners, funding, hiring and the rest.
+Each skill supplies the judgements for one kind of record. The protocol covers everything else.
+
+- `capture` takes a window of messages and meeting notes. It attaches each statement about work to
+  the issue it describes, found by the source's URL and then by search, or files new work in Triage.
+- `reconcile` takes one issue in Triage, or every open issue outside Triage. It admits or declines
+  issues in Triage, sets each issue's fields from what its sources say now, and moves stuck work
+  forward.
+- `report` takes every project. It adds issues to projects, creates, merges, completes and cancels
+  projects, and posts each project's weekly update.
+
+The protocol in `skills/protocol.md` has six rules: the issue is the key, and sources are linked
+by their normalised URL; Canola changes a field only when it is empty or still holds the value
+Canola last saved, recorded in a "Canola saved" line in the Agent notes; only Reconcile admits;
+each run reads the current state and saves only what differs; a change that takes several saves
+starts with the save that lets the next run find it; and sources are read-only.
+
+The Workstream label group is the admission policy. Each label's description says what it covers,
+what is tracked and what is not, and Reconcile admits an issue only when it fits one Track rule
+and no Not rule. `examples/engineering` tracks only product work; a team that tracks the whole
+company adds workstreams for customers, funding, hiring and the rest.
+
+Each skill runs in two places with the same text:
+
+- In Linear, an Automation starts the agent with the skill and a scope. `apply` stores the skills.
+- On a laptop, a person or a scheduled command starts Claude Code or Codex, for example
+  `claude -p "Use the reconcile skill on ENG-123"`. `canola skills` writes the skills, with the
+  workspace guidance, to `.claude/skills`. The session needs MCP servers for Linear, chat and meeting
+  notes.
+
+To check that a change to a skill keeps it conforming, run it twice over the same scope: the
+second run must save nothing. Run it on a laptop, then in Linear: the Linear run must save
+nothing. Change a field by hand, then run Reconcile: it must leave the field alone.
 
 ## Configuration repo
 
 ```
 linear/*.yaml
-.agents/skills/<name>/SKILL.md
+.agents/skills/<name>/SKILL.md   optional: skills of the team's own
 canola.state.json        written by canola
+.claude/skills/          written by canola skills; git-ignored
 package.json             "canola": "github:zacchaeuschok/canola-linear#<commit>"
 ```
 
@@ -60,7 +93,8 @@ export LINEAR_API_KEY=lin_api_…   # a personal API key: skills and labels are 
 npx canola import                 # once: adopt what already exists
 npx canola plan
 npx canola apply
-npx canola complete Automation/sort   # after taking the steps plan listed
+npx canola complete Automation/capture   # after taking the steps plan listed
+npx canola skills                 # write the skills for laptop sessions
 ```
 
 `+` creates, `~` updates, `!` is a step to take by hand. A resource someone changed in Linear shows as
@@ -73,4 +107,4 @@ In CI, run `plan` on pull requests, and on merges to `main` run `apply` and comm
 
 `src/engine` plans and applies resources through providers and knows nothing about Linear.
 `src/linear` holds one provider per Linear type, using `@linear/sdk`. `src/manifests.ts` reads the
-files.
+files and adds the protocol to every skill. `skills/` holds Canola's skills and the protocol.

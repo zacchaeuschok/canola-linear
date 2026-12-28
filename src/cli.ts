@@ -2,6 +2,8 @@
 // canola import: adopt what already exists in Linear. plan: show what apply would change.
 // apply: change Linear to match the repo, recording each change in canola.state.json.
 // complete: record that a person took the steps plan listed for a resource the API cannot write.
+// skills: write every skill for laptop sessions, which read .claude/skills.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LinearClient } from "@linear/sdk";
 import { Command } from "commander";
@@ -18,7 +20,7 @@ import {
   templateProvider,
   workflowStateProvider,
 } from "./linear/providers.ts";
-import { resourcesIn } from "./manifests.ts";
+import { resourcesIn, skillsIn } from "./manifests.ts";
 
 function kindsFor(env: NodeJS.ProcessEnv): Kinds {
   if (!env.LINEAR_API_KEY) throw new Error("Set LINEAR_API_KEY to a personal API key (Settings → Security & access → Personal API keys)");
@@ -90,6 +92,23 @@ program
     const { root, state: statePath } = paths();
     await complete(address, resourcesIn(root), kindsFor(process.env), stateAt(statePath), statePath);
     console.log(`  completed ${address}`);
+  });
+
+program
+  .command("skills [folder]")
+  .description("Write every skill, with the protocol and the workspace guidance, for laptop sessions")
+  .action((folder = join(paths().root, ".claude", "skills")) => {
+    const { root } = paths();
+    // Linear gives its agent the workspace guidance; a laptop session reads it from the skill.
+    const guidance = resourcesIn(root)
+      .filter((resource) => resource.kind === "WorkspaceGuidance")
+      .map((resource) => String(resource.spec.text).trim());
+    for (const skill of skillsIn(root)) {
+      mkdirSync(join(folder, skill.name), { recursive: true });
+      const text = guidance.length ? `${skill.text}\n## Workspace guidance\n\n${guidance.join("\n\n")}\n` : skill.text;
+      writeFileSync(join(folder, skill.name, "SKILL.md"), text);
+      console.log(`  wrote ${join(folder, skill.name, "SKILL.md")}`);
+    }
   });
 
 program.parseAsync().catch((error) => {

@@ -1,7 +1,10 @@
 // Reads the repo's resources: manifests in linear/*.yaml, each document { kind, name, spec }, and
-// Agent Skills in .agents/skills/<name>/SKILL.md, the open standard Linear's coding agent also reads.
+// Agent Skills, the open standard Linear's agent also reads. Skills come from the repo's
+// .agents/skills/<name>/SKILL.md and from Canola's own skills/<name>/SKILL.md, and every skill
+// ends with skills/protocol.md, the rules each writer follows when it saves to Linear.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseAllDocuments, parse } from "yaml";
 import { z } from "zod";
 import type { Resource } from "./engine/resource.ts";
@@ -15,12 +18,37 @@ const SkillFront = z.object({
   metadata: z.record(z.string(), z.string()).optional(),
 });
 
+const canolaSkills = fileURLToPath(new URL("../skills", import.meta.url));
+
+function skillDirsIn(folder: string): string[] {
+  return existsSync(folder)
+    ? readdirSync(folder)
+        .sort()
+        .filter((dir) => existsSync(join(folder, dir, "SKILL.md")))
+        .map((dir) => join(folder, dir))
+    : [];
+}
+
+/**
+ * Every skill as the SKILL.md text an agent reads, keyed by its folder name: the repo's own skills,
+ * then Canola's, each followed by the protocol. The same text is applied to Linear and written for
+ * laptop sessions, so both runtimes follow the same steps.
+ */
+export function skillsIn(root: string): { name: string; text: string }[] {
+  const protocol = readFileSync(join(canolaSkills, "protocol.md"), "utf8").trim();
+  return [...skillDirsIn(join(root, ".agents", "skills")), ...skillDirsIn(canolaSkills)].map((dir) => ({
+    name: dir.split(/[\\/]/).pop()!,
+    text: `${readFileSync(join(dir, "SKILL.md"), "utf8").trimEnd()}\n\n${protocol}\n`,
+  }));
+}
+
 // A SKILL.md becomes a Linear AgentSkill: its body is the skill's body, metadata.title its title,
-// and metadata.team the team it is shared with.
-function skillFrom(path: string): Resource {
-  const match = readFileSync(path, "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  if (!match) throw new Error(`${path} needs Agent Skills frontmatter between --- lines`);
+// and metadata.team the team it is shared with. Without a team, the skill is the workspace's.
+function skillFrom(name: string, text: string): Resource {
+  const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!match) throw new Error(`skill ${name} needs Agent Skills frontmatter between --- lines`);
   const front = SkillFront.parse(parse(match[1]));
+  if (front.name !== name) throw new Error(`skill ${name} is named ${front.name} in its frontmatter`);
   const title = front.metadata?.title ?? front.name;
   const team = front.metadata?.team;
   return { kind: "AgentSkill", name: front.name, spec: { title, body: match[2].trim(), ...(team ? { team } : {}) } };
@@ -38,14 +66,7 @@ export function resourcesIn(root: string): Resource[] {
         return parsed.data;
       }),
     );
-  const skills = join(root, ".agents", "skills");
-  const fromSkills = existsSync(skills)
-    ? readdirSync(skills)
-        .sort()
-        .filter((dir) => existsSync(join(skills, dir, "SKILL.md")))
-        .map((dir) => skillFrom(join(skills, dir, "SKILL.md")))
-    : [];
-  const resources = [...fromYaml, ...fromSkills];
+  const resources = [...fromYaml, ...skillsIn(root).map((skill) => skillFrom(skill.name, skill.text))];
   const seen = new Set<string>();
   for (const resource of resources) {
     const address = `${resource.kind}/${resource.name}`;

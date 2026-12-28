@@ -14,15 +14,28 @@ function repo(files: Record<string, string>): string {
 }
 
 describe("manifests", () => {
-  it("reads manifests and Agent Skills as resources", () => {
+  it("reads manifests, the repo's skills and Canola's skills, each ending with the protocol", () => {
     const root = repo({
       "linear/labels.yaml": "kind: IssueLabel\nname: area\nspec:\n  name: Area\n",
       ".agents/skills/sort-issue/SKILL.md": "---\nname: sort-issue\ndescription: Sorts.\nmetadata:\n  title: Sort issue\n  team: ENG\n---\nDo it.\n",
     });
-    expect(resourcesIn(root)).toEqual([
-      { kind: "IssueLabel", name: "area", spec: { name: "Area" } },
-      { kind: "AgentSkill", name: "sort-issue", spec: { title: "Sort issue", body: "Do it.", team: "ENG" } },
-    ]);
+    const resources = resourcesIn(root);
+    expect(resources[0]).toEqual({ kind: "IssueLabel", name: "area", spec: { name: "Area" } });
+    expect(resources.slice(1).map((resource) => resource.name)).toEqual(["sort-issue", "capture", "reconcile", "report"]);
+    expect(resources[1].spec).toMatchObject({ title: "Sort issue", team: "ENG" });
+    for (const skill of resources.slice(1)) {
+      expect(String(skill.spec.body)).toMatch(/\n\n## Protocol\n[\s\S]*Sources are read-only/);
+    }
+  });
+
+  it("refuses a skill whose frontmatter name differs from its folder", () => {
+    const root = repo({ "linear/x.yaml": "", ".agents/skills/a/SKILL.md": "---\nname: b\ndescription: B.\n---\nDo it.\n" });
+    expect(() => resourcesIn(root)).toThrow(/skill a is named b/);
+  });
+
+  it("refuses a repo skill named like one of Canola's", () => {
+    const root = repo({ "linear/x.yaml": "", ".agents/skills/capture/SKILL.md": "---\nname: capture\ndescription: C.\n---\nDo it.\n" });
+    expect(() => resourcesIn(root)).toThrow(/AgentSkill\/capture is declared twice/);
   });
 
   it("refuses a manifest with fields outside kind, name and spec", () => {
