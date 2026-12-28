@@ -10,11 +10,11 @@ The scope is a window, such as the last 70 minutes. Consecutive windows overlap,
 
 1. Read the messages, thread replies and meeting notes in the window. Skip direct messages, social channels and automated alerts. If there are none, and no issue changed in Linear during the window, stop: the run is done.
 2. Pick out each statement about work: a request, a commitment, an assignment, a decision, a date, or a report that work is done. Skip discussion with none of these.
-3. For each statement, normalise its source's URL. Find an issue with that URL attached or in its description. If one exists, the statement is already recorded, so go to the next.
+3. For each statement, normalise its source's URL. Find an issue with that URL attached or in its description. If one exists, the source is already linked: count that issue as touched and go to the next statement.
 4. Otherwise, search open issues and issues closed in the last 30 days for the same work, by wording and by the people involved. If one matches, attach the URL to it.
 5. Otherwise, file one issue in Triage, in the house style:
    - The title names the work.
    - The description quotes the asker's own words in at most two lines, says who is waiting and since when, and contains the URL.
    - Then attach the URL.
 6. File at most 15 issues in one run. When more qualify, file those with the nearest dates or someone waiting. The next run files the rest.
-7. Then use the Reconcile skill on each issue this run attached a source to or filed, and on each issue a person changed in Linear during the window. Leave every other issue to the daily Reconcile run.
+7. Then use the Reconcile skill on each issue this run touched, attached a source to or filed, and on each issue a person changed in Linear during the window. Leave every other issue to the daily Reconcile run.
