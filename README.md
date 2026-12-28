@@ -49,9 +49,8 @@ Each skill supplies the judgements for one kind of record. The protocol covers e
 
 - `capture` takes a window of messages and meeting notes. It attaches each statement about work to
   the issue it describes, found by the source's URL and then by search, or files new work in Triage.
-- `reconcile` takes one issue in Triage, or every open issue outside Triage. It admits or declines
-  issues in Triage, sets each issue's fields from what its sources say now, and moves stuck work
-  forward.
+- `reconcile` takes every open issue, Triage included. It admits or declines issues in Triage,
+  sets each issue's fields from what its sources say now, and moves stuck work forward.
 - `report` takes every project. It adds issues to projects, creates, merges, completes and cancels
   projects, and posts each project's weekly update.
 

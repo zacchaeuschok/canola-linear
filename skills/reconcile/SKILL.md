@@ -1,10 +1,10 @@
 ---
 name: reconcile
-description: Admit or decline issues in Triage, then keep each open issue's fields matching what its sources say now, and move stuck work forward.
+description: Every day, admit or decline issues in Triage, keep each open issue's fields matching what its sources say now, and move stuck work forward.
 metadata:
   title: Reconcile
 ---
-Make each issue in scope match what its sources say now. The scope is one issue in Triage, or every open issue outside Triage.
+Make each issue in scope match what its sources say now. The scope is every open issue, Triage included, or one issue a person names.
 
 ## Admit or decline
 
@@ -25,8 +25,6 @@ Do these steps only for an issue in Triage. The Workstream label descriptions ar
 6. Save each value that differs, following the ownership rule, then rewrite the "Canola saved" line.
 
 ## Move stuck work
-
-Do these steps only in the daily run.
 
 7. An issue is stuck when it is past its due date, Waiting with no change for three working days, unanswered two working days after someone outside the team asked, or started with no change for a week.
 8. For a stuck issue, draft the reply, reminder or next step in its Agent notes, ready to send, with links to its sources. Then comment once, mention the assignee, and ask one question with clear choices, such as: send the draft, set a new date, or drop it. Do not comment on the same issue again within five working days.

@@ -10,8 +10,6 @@ Several writers save to this Linear workspace: Canola's skills on Linear and on 
    - When the field holds another value, a person, a Git automation or an integration changed it after Canola. Leave it.
    - After saving, rewrite the line with the values Canola now owns. Leave out fields Canola did not set.
 3. Admission. Create new work in Triage. Only the Reconcile skill admits or declines an issue in Triage.
-4. Runs. Read the current state of everything in your scope when you start, and ignore what triggered the run.
-   - Compare before every save, and save only what differs. A run that finds nothing new saves nothing.
-   - Leave issues in Triage alone unless your scope is that one issue.
+4. Runs. Read the current state of everything in your scope when you start, and ignore what triggered the run. Compare before every save, and save only what differs. A run that finds nothing new saves nothing.
 5. Partial writes. When a change takes several saves, make the first save the one that lets the next run find the change. When you create an issue for a source, put the source's URL in the description before attaching it.
 6. Sources are read-only. Never post in chat, send email or change meeting notes.
