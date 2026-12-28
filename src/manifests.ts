@@ -66,7 +66,18 @@ export function resourcesIn(root: string): Resource[] {
         return parsed.data;
       }),
     );
-  const resources = [...fromYaml, ...skillsIn(root).map((skill) => skillFrom(skill.name, skill.text))];
+  // An AgentSkill manifest adds spec fields, such as the team, to the skill file of the same name.
+  const skillDocs = fromYaml.filter((doc) => doc.kind === "AgentSkill");
+  const skillFields = new Map(skillDocs.map((doc) => [doc.name, doc.spec]));
+  if (skillFields.size < skillDocs.length) throw new Error("an AgentSkill manifest is declared twice");
+  const skills = skillsIn(root).map((skill) => {
+    const resource = skillFrom(skill.name, skill.text);
+    const fields = skillFields.get(skill.name);
+    skillFields.delete(skill.name);
+    return fields ? { ...resource, spec: { ...resource.spec, ...fields } } : resource;
+  });
+  if (skillFields.size) throw new Error(`AgentSkill manifests name no skill file: ${[...skillFields.keys()].join(", ")}`);
+  const resources = [...fromYaml.filter((doc) => doc.kind !== "AgentSkill"), ...skills];
   const seen = new Set<string>();
   for (const resource of resources) {
     const address = `${resource.kind}/${resource.name}`;

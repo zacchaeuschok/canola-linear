@@ -28,6 +28,18 @@ describe("manifests", () => {
     }
   });
 
+  it("adds an AgentSkill manifest's fields, such as the team, to the skill of the same name", () => {
+    const root = repo({ "linear/skills.yaml": "kind: AgentSkill\nname: reconcile\nspec:\n  team: ENG\n" });
+    const reconcile = resourcesIn(root).find((resource) => resource.name === "reconcile")!;
+    expect(reconcile.spec).toMatchObject({ title: "Reconcile", team: "ENG" });
+    expect(String(reconcile.spec.body)).toMatch(/## Protocol/);
+  });
+
+  it("refuses an AgentSkill manifest that names no skill file", () => {
+    const root = repo({ "linear/skills.yaml": "kind: AgentSkill\nname: missing\nspec:\n  team: ENG\n" });
+    expect(() => resourcesIn(root)).toThrow(/name no skill file: missing/);
+  });
+
   it("refuses a skill whose frontmatter name differs from its folder", () => {
     const root = repo({ "linear/x.yaml": "", ".agents/skills/a/SKILL.md": "---\nname: b\ndescription: B.\n---\nDo it.\n" });
     expect(() => resourcesIn(root)).toThrow(/skill a is named b/);

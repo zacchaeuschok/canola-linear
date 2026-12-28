@@ -33,8 +33,16 @@ before anything is written. `team` and `parent` name other resources and become 
 | `Setting` | `where`, `value` | `linear/*.yaml`, set by hand: any setting Linear's API cannot write |
 | `Automation` | `team`, `name`, `trigger`, `instructions` | `linear/*.yaml`, set by hand |
 
-A skill's `metadata.title` and `metadata.team` become the Linear skill's title and team. A skill
-without a team belongs to the workspace. Canola adds `skills/protocol.md` to the end of every skill
+A skill's `metadata.title` and `metadata.team` become the Linear skill's title and team. A team's
+Automations can use only skills shared with that team, so a configuration repo shares Canola's
+skills with a manifest that adds the team:
+
+```yaml
+kind: AgentSkill
+name: reconcile
+spec:
+  team: ENG
+``` Canola adds `skills/protocol.md` to the end of every skill
 it applies, the repo's own included. A repo skill cannot share a name with one of Canola's.
 
 Linear's API cannot write workspace guidance, Automations or some settings, so canola versions them and tells a
