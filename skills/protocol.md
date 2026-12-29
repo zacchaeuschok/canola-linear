@@ -4,6 +4,7 @@ Several writers save to this Linear workspace: Canola's skills on Linear and on 
 
 1. Identity. The issue is the key for all work. Link a source to an issue by attaching the source's URL. Normalise a URL before you look it up or attach it:
    - A chat link points at the first message of its thread, without query parameters.
+   - An email link points at its thread, not at one message.
    - A meeting link points at the meeting's notes.
 2. Ownership. Each issue and project records the values Canola saved, in one line at the end of its Agent notes section: `Canola saved: status In Progress; assignee Sam Lee; priority High; estimate S; due 2027-01-08`.
    - Change a field only when it is empty or still holds the value on that line.
