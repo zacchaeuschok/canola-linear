@@ -22,7 +22,7 @@ Do these steps only for an issue in Triage. The Workstream label descriptions ar
    - Open steps: the steps toward the outcome, by the house style. Tick a step a source says is done.
    - Done when: for software work, when you can read the code, check each box against the default branch and its merged pull requests. Tick a box only when the code shows it, and attach the pull request. Leave a box that needs a release, a person or a device unticked.
    - Status: Waiting when the work cannot move until someone outside the team answers, Done when a source says the work is done or every Done when box is ticked, otherwise leave it.
-   - Assignee: the member who took the work or was asked to do it.
+   - Assignee: the member who took the work or was asked to do it, otherwise the owner the house style names for the issue's workstream. Being in the meeting or the thread where it came up is not ownership.
    - Priority and estimate: by the house style.
    - Due date: only when a source states one.
 6. Save each value that differs, following the ownership rule, then rewrite the "Canola saved" line.
