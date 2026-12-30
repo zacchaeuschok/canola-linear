@@ -187,9 +187,17 @@ export function customViewProvider(linear: LinearClient): Provider {
       return live(await linear.customView(view.id))!;
     },
     async update(id, resource, ids) {
-      await linear.updateCustomView(id, viewInput(resource, ids) as never);
       await savePreferences(id, resource);
-      return live(await linear.customView(id))!;
+      // The version comes from the mutation's own response: a read straight after it can return the older view.
+      const { data } = await linear.client.rawRequest<
+        { customViewUpdate: { customView: { id: string; updatedAt: string } } },
+        { id: string; input: Record<string, unknown> }
+      >(
+        `mutation ($id: String!, $input: CustomViewUpdateInput!) { customViewUpdate(id: $id, input: $input) { customView { id updatedAt } } }`,
+        { id, input: viewInput(resource, ids) },
+      );
+      const view = data!.customViewUpdate.customView;
+      return { id: view.id, version: view.updatedAt };
     },
   };
 }
