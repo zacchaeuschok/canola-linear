@@ -14,7 +14,7 @@ Keep one project per commitment to someone outside the team, and tell everyone w
    - Someone outside the team will judge a finish line: a go-live, a submission, a signed agreement, a closed round.
    - The work left spans more than two weeks, or more than one person or workstream.
 3. Shape a new project like this:
-   - Name: the stakeholder's name alone, such as "Acme". Add one noun only when that stakeholder already has another open project. With no single stakeholder, name the outcome in at most two words.
+   - Name: by the house style. If it says nothing about project names, use at most two words, the stakeholder and one noun, such as "Acme pilot".
    - Icon: the default icon, in the same colour as the other projects.
    - Summary: one sentence on what will be true when it is done.
    - Description: at most eight sentences on why it matters, what done looks like, what is out of scope, and the two likeliest ways it could fail.
