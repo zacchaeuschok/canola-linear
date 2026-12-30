@@ -22,7 +22,7 @@ before anything is written. `team` and `parent` name other resources and become 
 | Kind | Spec fields | Declared in |
 |---|---|---|
 | `Organization` | `OrganizationUpdateInput` | `linear/*.yaml` |
-| `Team` | `TeamUpdateInput` | `linear/*.yaml` |
+| `Team` | `TeamUpdateInput`; the name is the team's key, and a new team needs `name` too | `linear/*.yaml` |
 | `IssueLabel` | `IssueLabelCreateInput` | `linear/*.yaml` |
 | `Template` | `TemplateCreateInput` | `linear/*.yaml` |
 | `WorkflowState` | `WorkflowStateCreateInput` | `linear/*.yaml` |

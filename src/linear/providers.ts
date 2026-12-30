@@ -46,7 +46,8 @@ export function teamProvider(linear: LinearClient): Provider {
       return team ? { id: team.id, version: settingsVersion(team, resource) } : null;
     },
     async create(resource) {
-      throw new Error(`canola does not create teams; create ${resource.name} in Linear and run import`);
+      const payload = await linear.createTeam({ ...resource.spec, key: resource.name } as never);
+      return (await this.read((await payload.team)!.id, resource))!;
     },
     async update(id, resource) {
       await linear.updateTeam(id, resource.spec);
