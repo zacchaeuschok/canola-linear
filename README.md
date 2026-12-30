@@ -27,6 +27,7 @@ before anything is written. `team` and `parent` name other resources and become 
 | `Template` | `TemplateCreateInput` | `linear/*.yaml` |
 | `WorkflowState` | `WorkflowStateCreateInput` | `linear/*.yaml` |
 | `EmailIntakeAddress` | `EmailIntakeAddressCreateInput` | `linear/*.yaml` |
+| `CustomView` | `CustomViewCreateInput`; set grouping and ordering in Linear | `linear/*.yaml` |
 | `GitAutomationState` | `GitAutomationStateCreateInput`, with `state` naming a status | `linear/*.yaml` |
 | `AgentSkill` | `AgentSkillCreateInput` | Canola's `skills/<name>/SKILL.md`, and the repo's `.agents/skills/<name>/SKILL.md`, in the Agent Skills standard |
 | `WorkspaceGuidance` | `text` | `linear/*.yaml`, set by hand |

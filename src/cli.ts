@@ -11,6 +11,7 @@ import { adopt, apply, complete, faultsIn, planFor, type Action, type Kinds } fr
 import { stateAt } from "./engine/state.ts";
 import {
   agentSkillProvider,
+  customViewProvider,
   emailIntakeAddressProvider,
   gitAutomationStateProvider,
   issueLabelProvider,
@@ -35,6 +36,7 @@ function kindsFor(env: NodeJS.ProcessEnv): Kinds {
       emailIntakeAddressProvider(linear),
       gitAutomationStateProvider(linear),
       workflowStateProvider(linear),
+      customViewProvider(linear),
     ],
     manual: manualKinds(linear),
   };

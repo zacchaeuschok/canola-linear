@@ -147,6 +147,32 @@ export function templateProvider(linear: LinearClient): Provider {
   };
 }
 
+// A saved, shared filter over issues or projects, found by name and team. filterData filters
+// issues and projectFilterData filters projects, in the shape of Linear's IssueFilter and
+// ProjectFilter. Grouping and ordering are display options, which the API does not set.
+export function customViewProvider(linear: LinearClient): Provider {
+  return {
+    kind: "CustomView",
+    references: referencesOf,
+    faults: (resource, ids) => unknownFields(linear, inputOf(resource, ids), "CustomViewCreateInput"),
+    async find(resource, ids) {
+      const { teamId } = inputOf(resource, ids) as { teamId?: string };
+      const team = teamId ? { id: { eq: teamId } } : { null: true };
+      const views = await linear.customViews({ filter: { name: { eq: String(resource.spec.name) }, team } as never });
+      return live(views.nodes[0]);
+    },
+    read: async (id) => live(await linear.customView(id).catch(() => null)),
+    async create(resource, ids) {
+      const payload = await linear.createCustomView(inputOf(resource, ids) as never);
+      return live(await payload.customView)!;
+    },
+    async update(id, resource, ids) {
+      const payload = await linear.updateCustomView(id, inputOf(resource, ids) as never);
+      return live(await payload.customView)!;
+    },
+  };
+}
+
 // Which status a pull request event moves a team's issues to. `state` names one of the team's
 // statuses. Only the team's default rule for each event is managed, not branch-specific ones.
 export function gitAutomationStateProvider(linear: LinearClient): Provider {
