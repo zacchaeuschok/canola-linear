@@ -18,7 +18,7 @@ Do these steps only for an issue in Triage. The Workstream label descriptions ar
 
 4. Read the issue, its comments, its attachments and its "Canola saved" line. Reread each attached source as it stands now. When you cannot read a source, use what the issue already quotes from it and finish the run. Admission never waits on a source.
 5. Work out the wanted values from the latest statement on each point:
-   - Steps: the open steps toward the outcome, by the house style. Tick a step a source says is done.
+   - Open steps: the steps toward the outcome, by the house style. Tick a step a source says is done.
    - Status: Waiting when the work cannot move until someone outside the team answers, Done when a source says the work is done, otherwise leave it.
    - Assignee: the member who took the work or was asked to do it.
    - Priority and estimate: by the house style.
