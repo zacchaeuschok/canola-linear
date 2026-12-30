@@ -15,6 +15,7 @@ Keep one project per commitment to someone outside the team, and tell everyone w
    - The work left spans more than two weeks, or more than one person or workstream.
 3. Shape a new project like this:
    - Name: at most two words, the stakeholder and one noun, such as "Acme pilot".
+   - Icon: the default icon, in the same colour as the other projects.
    - Summary: one sentence on what will be true when it is done.
    - Description: at most eight sentences on why it matters, what done looks like, what is out of scope, and the two likeliest ways it could fail.
    - Lead: the member who owns the relationship.
@@ -25,7 +26,7 @@ Keep one project per commitment to someone outside the team, and tell everyone w
 6. Take the open issues out of a project and cancel it when either of these holds. Never delete a project, since that archives the issues left in it.
    - It names a part of the product, a team or a kind of work, and no one outside the team will judge its finish line. The Workstream labels already group that work.
    - It has had no new issue and no change for four weeks, and has no outside date.
-7. Rename any project whose name is longer than two words.
+7. Rename any project whose name breaks the shape in step 3, and give any project with its own icon or colour the default icon and the shared colour.
 
 ## Post each project's update
 
