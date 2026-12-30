@@ -10,7 +10,7 @@ Make each issue in scope match what its sources say now. The scope is every open
 
 Do these steps only for an issue in Triage. The Workstream label descriptions are the admission policy: each says what is tracked and what is not.
 
-1. If an open issue already describes the same work, mark this one a duplicate of it and stop.
+1. If an open issue already serves the same outcome, attach this issue's sources to it, add its open steps there, mark this one a duplicate of it and stop.
 2. Decline the issue when it fits no workstream's Track rule, matches a Not rule, or asks nothing of anyone: information, thanks, chatter or work already done. To decline, move it to Canceled with one comment that starts "Not tracked:" and names the rule it failed. Then stop.
 3. Otherwise admit it. Rewrite the title and description if they break the house style, keeping every fact and every link. Set exactly one Workstream label, then move the issue out of Triage to the team's first unstarted status.
 
@@ -18,6 +18,7 @@ Do these steps only for an issue in Triage. The Workstream label descriptions ar
 
 4. Read the issue, its comments, its attachments and its "Canola saved" line. Reread each attached source as it stands now. When you cannot read a source, use what the issue already quotes from it and finish the run. Admission never waits on a source.
 5. Work out the wanted values from the latest statement on each point:
+   - Steps: the open steps toward the outcome, by the house style. Tick a step a source says is done.
    - Status: Waiting when the work cannot move until someone outside the team answers, Done when a source says the work is done, otherwise leave it.
    - Assignee: the member who took the work or was asked to do it.
    - Priority and estimate: by the house style.
