@@ -84,7 +84,8 @@ export function issueLabelProvider(linear: LinearClient): Provider {
     references: referencesOf,
     faults: (resource, ids) => unknownFields(linear, inputOf(resource, ids), "IssueLabelCreateInput"),
     async find(resource, ids) {
-      const { teamId } = inputOf(resource, ids) as { teamId?: string };
+      // Found by team and name alone, so import can adopt a label whose parent does not exist yet.
+      const teamId = resource.spec.team ? ids(`Team/${resource.spec.team}`) : undefined;
       const labels = await linear.issueLabels({ filter: { name: { eq: String(resource.spec.name) }, ...(teamId ? { team: { id: { eq: teamId } } } : {}) } });
       return live(labels.nodes[0]);
     },
