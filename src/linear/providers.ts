@@ -150,12 +150,29 @@ export function templateProvider(linear: LinearClient): Provider {
 
 // A saved, shared filter over issues or projects, found by name and team. filterData filters
 // issues and projectFilterData filters projects, in the shape of Linear's IssueFilter and
-// ProjectFilter. Grouping and ordering are display options, which the API does not set.
+// ProjectFilter. preferences holds the view's display options, such as issueGrouping and
+// viewOrdering, saved as the workspace's default; a person's own display options override it.
+// Editing them in Linear does not change the view's version, so plan cannot see that drift.
 export function customViewProvider(linear: LinearClient): Provider {
+  const viewInput = (resource: Resource, ids: Ids) => {
+    const { preferences, ...input } = inputOf(resource, ids);
+    return input;
+  };
+  const savePreferences = async (id: string, resource: Resource) => {
+    const preferences = resource.spec.preferences as Record<string, unknown> | undefined;
+    if (!preferences) return;
+    const { data } = await linear.client.rawRequest<{ customView: { organizationViewPreferences: { id: string } | null } }, { id: string }>(
+      `query ($id: String!) { customView(id: $id) { organizationViewPreferences { id } } }`,
+      { id },
+    );
+    const saved = data?.customView.organizationViewPreferences;
+    if (saved) await linear.updateViewPreferences(saved.id, { preferences });
+    else await linear.createViewPreferences({ type: "organization" as never, viewType: "customView" as never, customViewId: id, preferences });
+  };
   return {
     kind: "CustomView",
     references: referencesOf,
-    faults: (resource, ids) => unknownFields(linear, inputOf(resource, ids), "CustomViewCreateInput"),
+    faults: (resource, ids) => unknownFields(linear, viewInput(resource, ids), "CustomViewCreateInput"),
     async find(resource, ids) {
       const { teamId } = inputOf(resource, ids) as { teamId?: string };
       const team = teamId ? { id: { eq: teamId } } : { null: true };
@@ -164,12 +181,14 @@ export function customViewProvider(linear: LinearClient): Provider {
     },
     read: async (id) => live(await linear.customView(id).catch(() => null)),
     async create(resource, ids) {
-      const payload = await linear.createCustomView(inputOf(resource, ids) as never);
-      return live(await payload.customView)!;
+      const view = (await (await linear.createCustomView(viewInput(resource, ids) as never)).customView)!;
+      await savePreferences(view.id, resource);
+      return live(await linear.customView(view.id))!;
     },
     async update(id, resource, ids) {
-      const payload = await linear.updateCustomView(id, inputOf(resource, ids) as never);
-      return live(await payload.customView)!;
+      await linear.updateCustomView(id, viewInput(resource, ids) as never);
+      await savePreferences(id, resource);
+      return live(await linear.customView(id))!;
     },
   };
 }
