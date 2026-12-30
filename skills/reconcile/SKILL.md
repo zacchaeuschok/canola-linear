@@ -20,7 +20,7 @@ Do these steps only for an issue in Triage. The Workstream label descriptions ar
 5. Work out the wanted values from the latest statement on each point:
    - Title and description: by the house style. When either breaks it, rewrite it, keeping every fact and every link. Move the original description, word for word, into Agent notes.
    - Open steps: the steps toward the outcome, by the house style. Tick a step a source says is done.
-   - Done when: for software work, when you can read the code, check each box against the default branch and its merged pull requests. Tick a box only when the code shows it, and attach the pull request. Leave a box that needs a release, a person or a device unticked.
+   - Done when: for software work, when you can read the code, check each box against the default branch and its merged pull requests. Tick a box only when the code shows it, and attach the pull request. Leave a box that needs a release, a person or a device unticked. When the scope is every open issue, first list the pull requests merged in the last two days, then check every issue one of them could serve. Check every software issue when a person asks for it.
    - Status: Waiting when the work cannot move until someone outside the team answers, Done when a source says the work is done or every Done when box is ticked, otherwise leave it.
    - Assignee: the member who took the work or was asked to do it, otherwise the owner the house style names for the issue's workstream. Being in the meeting or the thread where it came up is not ownership.
    - Priority and estimate: by the house style.
