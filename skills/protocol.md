@@ -14,3 +14,10 @@ Several writers save to this Linear workspace: Canola's skills on Linear and on 
 4. Runs. Read the current state of everything in your scope when you start, and ignore what triggered the run. Compare before every save, and save only what differs. A run that finds nothing new saves nothing.
 5. Partial writes. When a change takes several saves, make the first save the one that lets the next run find the change. When you create an issue for a source, put the source's URL in the description before attaching it.
 6. Sources are read-only. Never post in chat, send email or change meeting notes.
+7. Titles. An issue's title names its outcome: a verb, an object and, when one is involved, "with" the party. At most 60 characters, with no "and", no full stop and no prefixes like [BUG]. The verb says who closes the loop, and is one of these six:
+   - Decide: we declare a choice.
+   - Ship: we deliver something new, and the receiver can use it.
+   - Fix: we deliver a repair, and what broke works again.
+   - Secure: an outside party promises, such as to terms, a collaboration or funding.
+   - Submit: an outside gatekeeper holds what we sent.
+   - Meet: the conversation itself is the commitment. When its purpose is known, use Decide or Secure instead.
