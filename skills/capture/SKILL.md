@@ -17,4 +17,4 @@ The scope is a window, such as the last 70 minutes. Consecutive windows overlap,
    - The description quotes the asker's own words in at most two lines, says who is waiting and since when, and contains the URL.
    - Then attach the URL.
 6. File at most 15 issues in one run. When more qualify, file those with the nearest dates or someone waiting. The next run files the rest.
-7. Then use the Reconcile skill on each existing issue this run touched or attached a source to, and on each issue a person changed in Linear during the window. Leave the issues this run filed in Triage, and every other issue to the daily Reconcile run.
+7. Then use the Reconcile skill on each open issue this run touched or attached a source to, and on each open issue a person changed in Linear during the window. Skip closed issues, unless a source in this window says the work is not finished. Leave the issues this run filed in Triage, and every other issue to the daily Reconcile run.
