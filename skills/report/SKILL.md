@@ -22,7 +22,9 @@ Keep one project per commitment to someone outside the team, and tell everyone w
    - Target date: only when a source states one.
 4. Merge projects that serve the same commitment, keeping the one with more history.
 5. Mark a project completed when its commitment is met. Leave any support work as plain issues.
-6. When a project has had no new issue and no change for four weeks, and no outside date, take its issues out. Delete it if it has no updates, otherwise cancel it.
+6. Take the open issues out of a project and cancel it when either of these holds. Never delete a project, since that archives the issues left in it.
+   - It names a part of the product, a team or a kind of work, and no one outside the team will judge its finish line. The Workstream labels already group that work.
+   - It has had no new issue and no change for four weeks, and has no outside date.
 7. Rename any project whose name is longer than two words.
 
 ## Post each project's update
