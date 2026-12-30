@@ -27,13 +27,13 @@ Keep one project per commitment to someone outside the team, and tell everyone w
 
 ## Post each project's update
 
-8. For each project in progress, read its issues, documents and comments since its last update.
+8. Every open project gets one update each week, even when nothing changed, since a week's update is new each week. Skip a project only when it already has an update from the last six days. Read its issues, documents and comments since its last update.
 9. Set the health:
    - On track: the work is moving and the target date holds.
    - At risk: an issue has been blocked or unchanged for a week, or the target date is in doubt.
    - Off track: the target date has passed, or the commitment cannot be met as planned.
 10. Write the update in the house style, readable in one minute. Leave out sections with nothing in them.
-    - First line: the one thing a reader should know or do.
+    - First line: the one thing a reader should know or do. When nothing moved, say so and why.
     - Milestones: each milestone's state and date.
     - Moved: issues finished since the last update, one line each.
     - Next: what happens next and who does it.
