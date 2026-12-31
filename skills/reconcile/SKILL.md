@@ -1,6 +1,6 @@
 ---
 name: reconcile
-description: Every day, admit or decline issues in Triage, keep each open issue's fields matching what its sources say now, and move stuck work forward.
+description: Every day, admit or decline new issues, keep each open issue's fields matching what its sources say now, and move stuck work forward.
 metadata:
   title: Reconcile
 ---
@@ -8,11 +8,13 @@ Make each issue in scope match what its sources say now. The scope is every open
 
 ## Admit or decline
 
-Do these steps only for an issue in Triage. The Workstream label descriptions are the admission policy: each says what is tracked and what is not.
+Do these steps for an issue in Triage. When the scope is every open issue, also do them for an issue outside Triage that was created in the last two days or has no Workstream label, because people can create an issue without going through Triage. The Workstream label descriptions are the admission policy: each says what is tracked and what is not.
 
-1. If an open issue already serves the same outcome, attach this issue's sources to it, add its open steps there, mark this one a duplicate of it and stop.
+Before you decline an issue or mark it a duplicate, read its history. If a person reopened it or moved it out of Triage, that person admitted it: go to step 3.
+
+1. If an open issue already serves the same outcome, attach this issue's sources to it, add its open steps there, mark this one a duplicate of it and stop. When both are outside Triage, keep the older one. An issue is never a duplicate of its parent or its sub-issue.
 2. Decline the issue when it fits no workstream's Track rule, matches a Not rule, or asks nothing of anyone: information, thanks, chatter or work already done. To decline, move it to Canceled with one comment that starts "Not tracked:" and names the rule it failed. Then stop.
-3. Otherwise admit it. Rewrite the title and description if they break the house style, keeping every fact and every link. Set exactly one Workstream label, then move the issue out of Triage to the team's first unstarted status.
+3. Otherwise admit it. Rewrite the title and description if they break the house style, keeping every fact and every link. Set exactly one Workstream label. If the issue is in Triage, move it to the team's first unstarted status. Otherwise leave its status.
 
 ## Set the fields
 

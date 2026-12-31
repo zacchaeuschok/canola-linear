@@ -61,8 +61,8 @@ Each skill supplies the judgements for one kind of record. The protocol covers e
   search, or files new work in Triage. It then runs `reconcile` on the issues that changed, and
   stops early when the window is empty, so frequent runs stay cheap.
 - `reconcile` takes every open issue, Triage included, or the issues Capture names. It admits or
-  declines issues in Triage, sets each issue's fields from what its sources say now, and, over
-  every open issue, moves stuck work forward.
+  declines issues in Triage and sets each issue's fields from what its sources say now. Over
+  every open issue, it also checks new issues that skipped Triage and moves stuck work forward.
 - `remind` takes every open issue. It posts one message a day in one chat channel, asking each
   person about at most three issues that are overdue, due soon or stalled, after checking their pull
   requests. It saves the replies in the thread to Linear. It is the only skill that posts in chat.
