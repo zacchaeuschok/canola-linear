@@ -3,7 +3,7 @@
 Canola keeps a Linear workspace matching the work its team discusses in chat, meetings and pull
 requests. It has two parts:
 
-- Three agent skills, Capture, Reconcile and Report, that Linear's agent or a laptop session runs.
+- Four agent skills, Capture, Reconcile, Remind and Report, that Linear's agent or a laptop session runs.
   Every skill ends with the protocol, the rules each writer follows when it saves to Linear.
 - A tool that keeps a team's Linear configuration in a git repo and applies it through Linear's
   API, the way Terraform applies infrastructure: `import` adopts what exists, `plan` shows what
@@ -63,6 +63,9 @@ Each skill supplies the judgements for one kind of record. The protocol covers e
 - `reconcile` takes every open issue, Triage included, or the issues Capture names. It admits or
   declines issues in Triage, sets each issue's fields from what its sources say now, and, over
   every open issue, moves stuck work forward.
+- `remind` takes every open issue. It posts one message a day in one chat channel, asking each
+  person about at most three issues that are overdue, due soon or stalled, after checking their pull
+  requests. It saves the replies in the thread to Linear. It is the only skill that posts in chat.
 - `report` takes every project. It adds issues to projects, creates, merges, completes and cancels
   projects, and posts each project's weekly update.
 
