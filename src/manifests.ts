@@ -1,13 +1,14 @@
 // Reads the repo's resources: manifests in linear/*.yaml, each document { kind, name, spec }, and
 // Agent Skills, the open standard Linear's agent also reads. Skills come from the repo's
-// .agents/skills/<name>/SKILL.md and from Canola's own skills/<name>/SKILL.md, and every skill
-// ends with skills/protocol.md, the rules each writer follows when it saves to Linear.
+// .agents/skills/<name>/SKILL.md and from Canola's own skills/<name>/SKILL.md. Every skill ends with
+// the team's enabled rules and skills/protocol.md, the way each writer saves to Linear.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseAllDocuments, parse } from "yaml";
 import { z } from "zod";
 import type { Resource } from "./engine/resource.ts";
+import { rulesFor, rulesSection } from "./rules.ts";
 
 const Manifest = z.object({ kind: z.string(), name: z.string(), spec: z.record(z.string(), z.unknown()) }).strict();
 
@@ -31,14 +32,14 @@ function skillDirsIn(folder: string): string[] {
 
 /**
  * Every skill as the SKILL.md text an agent reads, keyed by its folder name: the repo's own skills,
- * then Canola's, each followed by the protocol. The same text is applied to Linear and written for
+ * then Canola's, each followed by the team's enabled rules and the protocol. The same text is applied to Linear and written for
  * laptop sessions, so both runtimes follow the same steps.
  */
 export function skillsIn(root: string): { name: string; text: string }[] {
-  const protocol = readFileSync(join(canolaSkills, "protocol.md"), "utf8").trim();
+  const ending = `${rulesSection(rulesFor(root))}\n\n${readFileSync(join(canolaSkills, "protocol.md"), "utf8").trim()}`;
   return [...skillDirsIn(join(root, ".agents", "skills")), ...skillDirsIn(canolaSkills)].map((dir) => ({
     name: dir.split(/[\\/]/).pop()!,
-    text: `${readFileSync(join(dir, "SKILL.md"), "utf8").trimEnd()}\n\n${protocol}\n`,
+    text: `${readFileSync(join(dir, "SKILL.md"), "utf8").trimEnd()}\n\n${ending}\n`,
   }));
 }
 

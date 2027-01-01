@@ -3,7 +3,7 @@
 // apply: change Linear to match the repo, recording each change in canola.state.json.
 // complete: record that a person took the steps plan listed for a resource the API cannot write.
 // skills: write every skill for laptop sessions, which read .claude/skills.
-// lint: list where open issues break the protocol's checkable rules. Needs no configuration repo.
+// lint: list the problems the rules' checks find in open issues. Needs no configuration repo.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LinearClient } from "@linear/sdk";
@@ -22,8 +22,9 @@ import {
   templateProvider,
   workflowStateProvider,
 } from "./linear/providers.ts";
-import { openIssuesIn, problemsIn, protocolTitles } from "./lint.ts";
+import { openIssuesIn } from "./linear/issues.ts";
 import { resourcesIn, skillsIn } from "./manifests.ts";
+import { problemsIn, rulesFor } from "./rules.ts";
 
 function kindsFor(env: NodeJS.ProcessEnv): Kinds {
   if (!env.LINEAR_API_KEY) throw new Error("Set LINEAR_API_KEY to a personal API key (Settings → Security & access → Personal API keys)");
@@ -54,7 +55,7 @@ function stepsIn(actions: Action[]): string {
   return manual.length ? `\nSet by hand:\n${manual.map((action) => `\n${action.address}\n${action.steps}`).join("\n")}` : "";
 }
 
-const program = new Command("canola").option("--root <path>", "folder holding linear/ and .agents/skills", process.cwd());
+const program = new Command("canola").option("--root <path>", "folder holding canola.yaml, linear/ and .agents/skills", process.cwd());
 const paths = () => ({ root: program.opts().root as string, state: join(program.opts().root, "canola.state.json") });
 
 program.command("import").description("Adopt resources that already exist in Linear").action(async () => {
@@ -98,13 +99,14 @@ program
     console.log(`  completed ${address}`);
   });
 
-program.command("lint").description("List where open issues break the protocol's checkable rules").action(async () => {
+program.command("lint").description("List the problems the rules' checks find in open issues").action(async () => {
   if (!process.env.LINEAR_API_KEY) throw new Error("Set LINEAR_API_KEY to a personal API key (Settings → Security & access → Personal API keys)");
   const issues = await openIssuesIn(new LinearClient({ apiKey: process.env.LINEAR_API_KEY }));
-  const problems = problemsIn(issues, protocolTitles());
-  for (const problem of problems) console.log(`${problem.issue.padEnd(10)} ${problem.rule.padEnd(11)} ${problem.message}`);
-  console.log(`\n${problems.length} problems in ${issues.length} open issues`);
-  if (problems.length) process.exitCode = 1;
+  const problems = problemsIn(issues, rulesFor(paths().root), new Date());
+  for (const problem of problems) console.log(`${problem.subject.padEnd(18)} ${problem.severity.padEnd(6)} ${problem.message}  ${problem.rule}`);
+  const errors = problems.filter((problem) => problem.severity === "error").length;
+  console.log(`\n${problems.length} problems (${errors} errors, ${problems.length - errors} warnings) in ${issues.length} open issues`);
+  if (errors) process.exitCode = 1;
 });
 
 program

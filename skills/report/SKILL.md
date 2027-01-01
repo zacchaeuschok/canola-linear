@@ -27,20 +27,19 @@ Keep one project per commitment to someone outside the team, and tell everyone w
    - It names a part of the product, a team or a kind of work, and no one outside the team will judge its finish line. The Workstream labels already group that work.
    - It has had no new issue and no change for four weeks, and has no outside date.
 7. Rename any project whose name breaks the shape in step 3, and give any project with its own icon or colour the default icon and the shared colour.
-8. A project whose target date has passed is never extended quietly. Ask its lead in the update's Asks to cut scope, set a new date, or cancel it, and leave the date alone until they answer.
-9. A project that explores a technology, a market or a partnership before anyone commits is a probe. Its description names the signal to watch for and a date to decide by. On that date, ask its lead in the update to continue, turn it into a commitment, or cancel it.
+8. A probe, as the probe-deadline rule defines it, gets a description that names the signal to watch for and a date to decide by.
 
 ## Post each project's update
 
-10. Every open project gets one update each week, even when nothing changed, since a week's update is new each week. Skip a project only when it already has an update from the last six days. Read its issues, documents and comments since its last update.
-11. Set the health:
+9. Post an update for each project the project-update rule reports, even when nothing changed. Read its issues, documents and comments since its last update.
+10. Set the health:
    - On track: the work is moving and the target date holds.
    - At risk: an issue has been blocked or unchanged for a week, or the target date is in doubt.
    - Off track: the target date has passed, or the commitment cannot be met as planned.
-12. Write the update in the house style, readable in one minute. Leave out sections with nothing in them.
+11. Write the update in the house style, readable in one minute. Leave out sections with nothing in them.
     - First line: the one thing a reader should know or do. When nothing moved, say so and why.
     - Milestones: each milestone's state and date.
     - Moved: issues finished since the last update, one line each.
     - Next: what happens next and who does it.
     - Risks: each risk and what is being done about it.
-    - Asks: one question to a named person, with a date to answer by.
+    - Asks: the missed-target, probe-deadline and drift suggestions for the project, then any other question, each to a named person with a date to answer by.

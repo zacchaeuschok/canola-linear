@@ -17,23 +17,18 @@ Write one person's morning brief: what only they can move today, and what change
 ## Choose
 
 3. Sort what you found into these sections, in this order. An item goes in the first section it fits.
-   - Decide: Decide issues assigned to them, projects past their target date, probes at their decide-by date, and questions Reconcile filed after work stalled twice. Put first the choices that are hard to undo, such as a contract, pricing or a data model. Give the choices and the date to decide by.
+   - Decide: their open Decide issues, and the missed-target and probe-deadline suggestions for projects they lead. Put first the choices that are hard to undo, such as a contract, pricing or a data model. Give the choices and the date to decide by.
    - Answer: reviews, replies and questions that another person is waiting on them for, oldest first, with how long each has waited.
    - Today: each meeting, with the issue it serves and the one outcome to leave with.
-   - Emerging: work that is becoming a commitment nobody named. See step 4.
-   - Drift: each open project they lead that had no issue finished or started in the last two weeks.
-   - Load: when they have more than two issues started, name them and ask which to pause. Finishing started work comes before starting new work.
-   - At risk: their issues due in the next three working days or past due, and their projects whose latest update is at risk, off track or more than a week old.
+   - Emerging: the emerging-work suggestions for them.
+   - Drift: the drift suggestions for projects they lead.
+   - Load: the work-in-progress suggestion for them.
+   - At risk: their issues the overdue and stuck rules report. When today's Remind message already asks them about these, write one line linking it instead.
    - Moved: issues completed since the last brief, as one count and at most three titles.
-4. Work is emerging when any of these hold. Ask one question about it, such as "Make this a project, or leave it?". Never create anything.
-   - Three or more issues in no project, filed over two or more weeks, serve the same outside party or name the same technology.
-   - Pull requests merged in the last week name no issue and share one purpose.
-   - Two open projects serve the same outcome.
-   - A Decide issue completed since the last brief changes the direction of open issues or projects. List those that no longer fit.
-5. Keep at most five items in each section, and at most fifteen in all. Leave out an empty section. When nothing needs them, post one line that says so.
+4. Keep at most five items in each section, and at most fifteen in all. Leave out an empty section. When nothing needs them, post one line that says so.
 
 ## Post
 
-6. Start with one line: the one thing to do first today.
-7. Write each item as one line: the linked title, then the fact, then the question or next step. State facts, never blame, and use no emoji.
-8. Post once per working day. If a brief for today is already there, stop.
+5. Start with one line: the one thing to do first today.
+6. Write each item as one line: the linked title, then the fact, then the question or next step. State facts, never blame, and use no emoji.
+7. Post once per working day. If a brief for today is already there, stop.

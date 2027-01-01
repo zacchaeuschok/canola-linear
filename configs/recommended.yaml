@@ -1,0 +1,16 @@
+# Every rule Canola ships. A fixable rule is an error: a skill saves the fix. A rule with
+# suggestions is a warning: a skill asks a person.
+rules:
+  title-verb: error
+  title-length: error
+  one-outcome: error
+  workstream: error
+  owner: error
+  project-update: error
+  overdue: warn
+  stuck: warn
+  work-in-progress: warn
+  missed-target: warn
+  probe-deadline: warn
+  drift: warn
+  emerging-work: warn

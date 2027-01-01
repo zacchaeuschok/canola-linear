@@ -1,7 +1,7 @@
 {
   "name": "canola",
   "version": "0.2.0",
-  "description": "Rules and agent skills that keep a Linear workspace matching what its team says, with a linter and optional settings as code.",
+  "description": "ESLint for a Linear workspace: rules, agent skills that fix or ask about them, a linter, and optional settings as code.",
   "private": true,
   "type": "module",
   "bin": {
@@ -28,7 +28,9 @@
   "license": "MIT",
   "files": [
     "dist",
-    "skills"
+    "skills",
+    "rules",
+    "configs"
   ],
   "engines": {
     "node": ">=22.18"
