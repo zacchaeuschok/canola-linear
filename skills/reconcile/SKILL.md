@@ -33,5 +33,5 @@ Before you decline an issue or mark it a duplicate, read its history. If a perso
 
 Do these steps only when the scope is every open issue.
 
-7. For each issue the stuck rule reports, draft the reply, reminder or next step in its Agent notes, ready to send, with links to its sources. Remind asks the assignee about it.
+7. For each issue the stuck rule reports, or whose due date has passed, draft the reply, reminder or next step in its Agent notes, ready to send, with links to its sources. Remind asks the assignee about it.
 8. When an issue is stuck twice on the same open question, file that question as a new issue in Triage, naming who can decide and a date to decide by, and link the two issues.

@@ -63,6 +63,7 @@ The skills play the parts of ESLint's processor, fixer and formatters:
   and posts each project's update. The update is the formatter for that project's suggestions.
 - `remind` (beta) is the formatter for the team: one chat message a day asking each person about at
   most three issues the `overdue` and `stuck` rules report. It saves the replies in the thread.
+  Reconcile no longer comments on stuck issues, so with Remind off nobody is asked about them.
 - `brief` (beta) is the formatter for one person: each working morning, their decisions, the replies
   others wait on, meetings, emerging work, drift, load and risks. It changes nothing in Linear.
 

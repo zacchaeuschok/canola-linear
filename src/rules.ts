@@ -141,7 +141,7 @@ const checks: Record<string, (issues: Issue[], options: Record<string, any>, tod
       if (!issue.dueDate) return [];
       const days = daysBetween(today, issue.dueDate);
       if (days < 0) return [[issue.identifier, `was due ${issue.dueDate}`]];
-      return days <= options.days && !["backlog", "unstarted"].includes(issue.stateType) ? [[issue.identifier, `is due ${issue.dueDate}`]] : [];
+      return days <= options.days ? [[issue.identifier, `is due ${issue.dueDate}`]] : [];
     }),
   "work-in-progress": (issues, options) => {
     const started = Map.groupBy(issues.filter((issue) => issue.stateType === "started" && issue.assignee && !options.ignore.includes(issue.state)), (issue) => issue.assignee!);

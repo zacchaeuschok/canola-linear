@@ -77,13 +77,17 @@ describe("problems", () => {
     ]);
   });
 
-  it("reports past due issues anywhere, and near ones only once started", () => {
+  it("reports issues past due or due soon, whatever their status", () => {
     const problems = problemsIn(
-      [issue({ identifier: "ENG-1", dueDate: "2027-01-01" }), issue({ identifier: "ENG-2", dueDate: "2027-01-06" }), issue({ identifier: "ENG-3", dueDate: "2027-01-06", state: "In Progress", stateType: "started" })],
+      [
+        issue({ identifier: "ENG-1", dueDate: "2027-01-01" }),
+        issue({ identifier: "ENG-2", dueDate: "2027-01-06", state: "Todo", stateType: "unstarted" }),
+        issue({ identifier: "ENG-3", dueDate: "2027-01-20" }),
+      ],
       recommended,
       today,
     ).filter((problem) => problem.rule === "overdue");
-    expect(problems.map((problem) => problem.subject)).toEqual(["ENG-1", "ENG-3"]);
+    expect(problems.map((problem) => problem.subject)).toEqual(["ENG-1", "ENG-2"]);
   });
 
   it("reports a person with more started issues than the limit", () => {

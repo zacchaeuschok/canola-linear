@@ -1,9 +1,9 @@
-// Reads the open issues that lint checks.
+// Reads the open issues that lint checks. Linear closes an issue as completed, canceled or duplicate.
 import type { LinearClient } from "@linear/sdk";
 import type { Issue } from "../rules.ts";
 
 const query = `query($after: String) {
-  issues(first: 100, after: $after, filter: { state: { type: { nin: ["triage", "completed", "canceled"] } } }) {
+  issues(first: 100, after: $after, filter: { state: { type: { nin: ["triage", "completed", "canceled", "duplicate"] } } }) {
     pageInfo { hasNextPage endCursor }
     nodes {
       identifier title dueDate assignee { name } state { name type }
