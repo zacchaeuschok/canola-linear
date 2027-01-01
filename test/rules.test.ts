@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -50,6 +50,12 @@ describe("rules", () => {
 
   it("refuses a setting that names no rule", () => {
     expect(() => rulesFor(repo("rules:\n  no-such-rule: error\n"))).toThrow(/names no rule: no-such-rule/);
+  });
+
+  it("lists every rule file in docs/rules.md", () => {
+    const docs = readFileSync(new URL("../docs/rules.md", import.meta.url), "utf8");
+    const ids = readdirSync(new URL("../rules", import.meta.url)).map((file) => file.slice(0, -3));
+    expect(ids.filter((id) => !docs.includes(`[\`${id}\`](../rules/${id}.md)`))).toEqual([]);
   });
 
   it("writes each enabled rule into the section skills end with", () => {
