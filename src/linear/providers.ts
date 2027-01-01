@@ -117,9 +117,9 @@ export function agentSkillProvider(linear: LinearClient): Provider {
       const payload = await linear.createAgentSkill(inputOf(resource, ids) as never);
       return live(await payload.agentSkill)!;
     },
+    // AgentSkillUpdateInput takes teamId, so a change of team moves the skill; a label's team cannot change.
     async update(id, resource, ids) {
-      const { teamId, ...input } = inputOf(resource, ids);
-      const payload = await linear.updateAgentSkill(id, input as never);
+      const payload = await linear.updateAgentSkill(id, inputOf(resource, ids) as never);
       return live(await payload.agentSkill)!;
     },
   };
