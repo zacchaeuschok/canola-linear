@@ -1,8 +1,13 @@
 # Canola
 
-Canola is ESLint for a Linear workspace. Rules say what a well-kept issue or project looks like.
-Agent skills read what your team says in chat, meetings, email and pull requests, fix what the rules
-let them fix, and ask a person about the rest.
+Canola keeps your Linear issues up to date with what your team actually says and does.
+
+Someone agrees a date in Slack. A customer asks for something in a meeting. A pull request merges.
+Canola finds the issue each one belongs to and updates it, or files a new one. When an issue needs a
+choice only a person can make, such as a new date for late work, Canola asks that person.
+
+It works like ESLint. Rules say what a good issue looks like: one outcome, an owner, a due date
+someone actually stated. `canola lint` lists the issues that break them. Agent skills fix them.
 
 ## Try it
 
