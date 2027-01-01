@@ -21,7 +21,7 @@ describe("manifests", () => {
     });
     const resources = resourcesIn(root);
     expect(resources[0]).toEqual({ kind: "IssueLabel", name: "area", spec: { name: "Area" } });
-    expect(resources.slice(1).map((resource) => resource.name)).toEqual(["sort-issue", "capture", "reconcile", "remind", "report"]);
+    expect(resources.slice(1).map((resource) => resource.name)).toEqual(["sort-issue", "brief", "capture", "reconcile", "remind", "report"]);
     expect(resources[1].spec).toMatchObject({ title: "Sort issue", team: "ENG" });
     for (const skill of resources.slice(1)) {
       expect(String(skill.spec.body)).toMatch(/\n\n## Protocol\n[\s\S]*Sources are read-only/);

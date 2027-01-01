@@ -1,7 +1,7 @@
 {
   "name": "canola",
-  "version": "0.1.0",
-  "description": "Linear configuration as code: Agent Skills, labels, templates and team settings, planned and applied through Linear's API.",
+  "version": "0.2.0",
+  "description": "Rules and agent skills that keep a Linear workspace matching what its team says, with a linter and optional settings as code.",
   "private": true,
   "type": "module",
   "bin": {

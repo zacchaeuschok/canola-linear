@@ -1,18 +1,98 @@
 # Canola
 
-Canola keeps a Linear workspace matching the work its team discusses in chat, meetings and pull
-requests. It has two parts:
+Canola keeps a Linear workspace matching what a team says in chat, meetings, email and pull
+requests. It is built like three tools developers already know:
 
-- Four agent skills, Capture, Reconcile, Remind and Report, that Linear's agent or a laptop session runs.
-  Every skill ends with the protocol, the rules each writer follows when it saves to Linear.
-- A tool that keeps a team's Linear configuration in a git repo and applies it through Linear's
-  API, the way Terraform applies infrastructure: `import` adopts what exists, `plan` shows what
-  would change, and `apply` makes the change and records it in `canola.state.json`.
+- **Rules, like ESLint's.** `skills/protocol.md` says what a well-kept workspace looks like and how
+  every writer saves to it without undoing another. `canola lint` checks the rules a program can
+  check, and the skills fix the rest.
+- **Controllers, like Kubernetes'.** Each skill reads the current state, compares it with what
+  the sources say, and saves only the difference. Run one twice and the second run saves nothing.
+  Linear's agent or a laptop session runs them, with the same text.
+- **Settings as code, like Terraform.** Optional. `plan` and `apply` keep a team's labels, views,
+  templates and statuses in a git repo.
 
-This repo holds the skills, the protocol and the tool. Each team keeps its configuration in a repo
-of its own.
+## Try it
 
-## Resources
+```sh
+export LINEAR_API_KEY=lin_api_…             # Linear → Settings → Security & access
+npx github:zacchaeuschok/canola-linear lint  # reads Linear, changes nothing
+npx github:zacchaeuschok/canola-linear skills  # writes the skills to .claude/skills
+claude "Use the reconcile skill on ENG-123"
+```
+
+`lint` needs no configuration. The skills need MCP servers for Linear and, for Capture and Brief,
+chat, email and meeting notes.
+
+## What is stable
+
+- Stable: the protocol, `lint`, Capture, Reconcile and Report, and `plan`/`apply` for labels,
+  views, templates, statuses and team settings.
+- Beta: Remind and Brief, and the parts of `plan` that list steps to take by hand (workspace
+  guidance, Automations, settings the API cannot write). Their wording may change between commits.
+- Depends on Linear's own betas: Linear Agent and Automations. Linear lists Automations for
+  Business and Enterprise plans. On another plan, run the skills from a laptop on a schedule instead.
+
+When Linear ships a feature that does a skill's job, such as its Triage and Project Autopilots,
+the skill shrinks to the rules Linear's feature does not follow, and the rest is deleted.
+
+## Skills
+
+Each skill supplies the judgements for one kind of record. The protocol covers everything else.
+
+- `capture` takes a window of messages and meeting notes, such as the last 70 minutes. It attaches
+  each statement about work to the issue it describes, found by the source's URL and then by
+  search, or files new work in Triage. It then runs `reconcile` on the issues that changed, and
+  stops early when the window is empty, so frequent runs stay cheap.
+- `reconcile` takes every open issue, Triage included, or the issues Capture names. It admits or
+  declines issues in Triage and sets each issue's fields from what its sources say now. Over
+  every open issue, it also checks new issues that skipped Triage and moves stuck work forward.
+- `brief` (beta) takes one person. Each working morning it posts what only they can move today:
+  decisions, replies others wait on, meetings, risks, work that is becoming a commitment nobody
+  named, and too much work started at once. It changes nothing in Linear.
+- `remind` (beta) takes every open issue. It posts one message a day in one chat channel, asking each
+  person about at most three issues that are overdue, due soon or stalled, after checking their pull
+  requests. It saves the replies in the thread to Linear. Remind and Brief are the only skills that post in chat.
+- `report` takes every project. It adds issues to projects, creates, merges, completes and cancels
+  projects, and posts each project's weekly update.
+
+The protocol in `skills/protocol.md` has six rules: the issue is the key, and sources are linked
+by their normalised URL; Canola changes a field only when it is empty or still holds the value
+Canola last saved, recorded in a "Canola saved" line in the Agent notes; only Reconcile admits;
+each run reads the current state and saves only what differs; a change that takes several saves
+starts with the save that lets the next run find it; and sources are read-only.
+
+Work piles up faster than anyone finishes it, so the skills keep the pile honest rather than
+complete:
+
+- Reconcile admits only work that fits a Workstream, and Brief asks which started work to pause
+  when a person has more than two issues started.
+- Report never extends a missed target date quietly. It asks the lead to cut scope, set a new date
+  or cancel. A probe, a project that explores before anyone commits, gets a date to decide by.
+- Brief names work that is becoming a commitment nobody named, and projects that stopped moving,
+  and asks one question about each. It never creates anything.
+- Backlog that nobody touches should expire. Linear does this itself: set the team's
+  `autoClosePeriod` (months) in its Team manifest. Canola saves only what differs, so it never
+  keeps a quiet issue alive.
+
+The Workstream label group is the admission policy. Each label's description says what it covers,
+what is tracked and what is not, and Reconcile admits an issue only when it fits one Track rule
+and no Not rule. `examples/engineering` tracks only product work; a team that tracks the whole
+company adds workstreams for customers, funding, hiring and the rest.
+
+Each skill runs in two places with the same text:
+
+- In Linear, an Automation starts the agent with the skill and a scope. `apply` stores the skills.
+- On a laptop, a person or a scheduled command starts Claude Code or Codex, for example
+  `claude -p "Use the reconcile skill on ENG-123"`. `canola skills` writes the skills, with the
+  workspace guidance, to `.claude/skills`. The session needs MCP servers for Linear, chat and meeting
+  notes.
+
+To check that a change to a skill keeps it conforming, run it twice over the same scope: the
+second run must save nothing. Run it on a laptop, then in Linear: the Linear run must save
+nothing. Change a field by hand, then run Reconcile: it must leave the field alone.
+
+## Settings as code
 
 Each resource is a document with a `kind`, a `name` canola tracks it by, and a `spec`. The kind is
 a Linear type, and the spec holds that type's own input fields, checked against Linear's schema
@@ -52,46 +132,6 @@ instructions. Once the steps are done, `canola complete <address>` records it, a
 listing it until the repo changes it again. The API can read Automations, so `complete` refuses
 one that is not in Linear yet, and `plan` lists it again if it is deleted.
 
-## Skills
-
-Each skill supplies the judgements for one kind of record. The protocol covers everything else.
-
-- `capture` takes a window of messages and meeting notes, such as the last 70 minutes. It attaches
-  each statement about work to the issue it describes, found by the source's URL and then by
-  search, or files new work in Triage. It then runs `reconcile` on the issues that changed, and
-  stops early when the window is empty, so frequent runs stay cheap.
-- `reconcile` takes every open issue, Triage included, or the issues Capture names. It admits or
-  declines issues in Triage and sets each issue's fields from what its sources say now. Over
-  every open issue, it also checks new issues that skipped Triage and moves stuck work forward.
-- `remind` takes every open issue. It posts one message a day in one chat channel, asking each
-  person about at most three issues that are overdue, due soon or stalled, after checking their pull
-  requests. It saves the replies in the thread to Linear. It is the only skill that posts in chat.
-- `report` takes every project. It adds issues to projects, creates, merges, completes and cancels
-  projects, and posts each project's weekly update.
-
-The protocol in `skills/protocol.md` has six rules: the issue is the key, and sources are linked
-by their normalised URL; Canola changes a field only when it is empty or still holds the value
-Canola last saved, recorded in a "Canola saved" line in the Agent notes; only Reconcile admits;
-each run reads the current state and saves only what differs; a change that takes several saves
-starts with the save that lets the next run find it; and sources are read-only.
-
-The Workstream label group is the admission policy. Each label's description says what it covers,
-what is tracked and what is not, and Reconcile admits an issue only when it fits one Track rule
-and no Not rule. `examples/engineering` tracks only product work; a team that tracks the whole
-company adds workstreams for customers, funding, hiring and the rest.
-
-Each skill runs in two places with the same text:
-
-- In Linear, an Automation starts the agent with the skill and a scope. `apply` stores the skills.
-- On a laptop, a person or a scheduled command starts Claude Code or Codex, for example
-  `claude -p "Use the reconcile skill on ENG-123"`. `canola skills` writes the skills, with the
-  workspace guidance, to `.claude/skills`. The session needs MCP servers for Linear, chat and meeting
-  notes.
-
-To check that a change to a skill keeps it conforming, run it twice over the same scope: the
-second run must save nothing. Run it on a laptop, then in Linear: the Linear run must save
-nothing. Change a field by hand, then run Reconcile: it must leave the field alone.
-
 ## Configuration repo
 
 ```
@@ -121,4 +161,5 @@ In CI, run `plan` on pull requests, and on merges to `main` run `apply` and comm
 
 `src/engine` plans and applies resources through providers and knows nothing about Linear.
 `src/linear` holds one provider per Linear type, using `@linear/sdk`. `src/manifests.ts` reads the
-files and adds the protocol to every skill. `skills/` holds Canola's skills and the protocol.
+files and adds the protocol to every skill. `src/lint.ts` checks open issues against the protocol's
+Titles rule and the Workstream and assignee rules, reading the verbs and the length from the protocol. `skills/` holds Canola's skills and the protocol.

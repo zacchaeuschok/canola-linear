@@ -56,7 +56,7 @@ function skillFrom(name: string, text: string): Resource {
 
 export function resourcesIn(root: string): Resource[] {
   const manifests = join(root, "linear");
-  const fromYaml = readdirSync(manifests)
+  const fromYaml = (existsSync(manifests) ? readdirSync(manifests) : [])
     .filter((file) => file.endsWith(".yaml"))
     .sort()
     .flatMap((file) =>

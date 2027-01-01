@@ -3,6 +3,7 @@
 // apply: change Linear to match the repo, recording each change in canola.state.json.
 // complete: record that a person took the steps plan listed for a resource the API cannot write.
 // skills: write every skill for laptop sessions, which read .claude/skills.
+// lint: list where open issues break the protocol's checkable rules. Needs no configuration repo.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LinearClient } from "@linear/sdk";
@@ -21,6 +22,7 @@ import {
   templateProvider,
   workflowStateProvider,
 } from "./linear/providers.ts";
+import { openIssuesIn, problemsIn, protocolTitles } from "./lint.ts";
 import { resourcesIn, skillsIn } from "./manifests.ts";
 
 function kindsFor(env: NodeJS.ProcessEnv): Kinds {
@@ -95,6 +97,15 @@ program
     await complete(address, resourcesIn(root), kindsFor(process.env), stateAt(statePath), statePath);
     console.log(`  completed ${address}`);
   });
+
+program.command("lint").description("List where open issues break the protocol's checkable rules").action(async () => {
+  if (!process.env.LINEAR_API_KEY) throw new Error("Set LINEAR_API_KEY to a personal API key (Settings → Security & access → Personal API keys)");
+  const issues = await openIssuesIn(new LinearClient({ apiKey: process.env.LINEAR_API_KEY }));
+  const problems = problemsIn(issues, protocolTitles());
+  for (const problem of problems) console.log(`${problem.issue.padEnd(10)} ${problem.rule.padEnd(11)} ${problem.message}`);
+  console.log(`\n${problems.length} problems in ${issues.length} open issues`);
+  if (problems.length) process.exitCode = 1;
+});
 
 program
   .command("skills [folder]")
