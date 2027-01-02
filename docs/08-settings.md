@@ -1,26 +1,51 @@
 # Settings as code
 
-Each resource is a document with a `kind`, a `name` canola tracks it by, and a `spec`. The kind is
-a Linear type, and the spec holds that type's own input fields, checked against Linear's schema
-before anything is written. `team` and `parent` name other resources and become `teamId` and
-`parentId`.
+A configuration repo can declare Linear's settings in `linear/*.yaml`. `canola plan` shows what
+would change. `canola apply` changes Linear to match. Canola never deletes anything.
 
-Every kind except `AgentSkill` is declared in `linear/*.yaml`:
+1. [Manifests](#manifests)
+2. [Kinds](#kinds)
+3. [Skills](#skills)
+4. [Manual settings](#manual-settings)
+5. [Repo layout](#repo-layout)
+
+## Manifests
+
+Each setting is one YAML document with three fields:
+
+- **`kind`:** the Linear type, such as `IssueLabel`.
+- **`name`:** the name Canola tracks the setting by.
+- **`spec`:** the type's own input fields. Canola checks them against Linear's schema before it
+  saves anything.
+
+In a spec, `team` and `parent` name other settings. Canola turns them into `teamId` and `parentId`.
+
+## Kinds
+
+Each kind takes the fields of one Linear input type:
 
 - **`Organization`:** `OrganizationUpdateInput`.
-- **`Team`:** `TeamUpdateInput`. The name is the team's key, and a new team needs `name` too.
+- **`Team`:** `TeamUpdateInput`. The name is the team's key. A new team also needs `name`.
 - **`IssueLabel`:** `IssueLabelCreateInput`.
 - **`Template`:** `TemplateCreateInput`.
 - **`WorkflowState`:** `WorkflowStateCreateInput`.
 - **`EmailIntakeAddress`:** `EmailIntakeAddressCreateInput`.
-- **`CustomView`:** `CustomViewCreateInput`, plus `preferences`: display options such as `issueGrouping` and `viewOrdering`, saved as the workspace default.
+- **`CustomView`:** `CustomViewCreateInput`, plus `preferences` for display options such as
+  `issueGrouping`. Canola saves them as the workspace default.
 - **`GitAutomationState`:** `GitAutomationStateCreateInput`, with `state` naming a status.
-- **`AgentSkill`:** `AgentSkillCreateInput`, read from Canola's `skills/<name>/SKILL.md` and the repo's `.agents/skills/<name>/SKILL.md`, in the Agent Skills standard.
-- **Set by hand:** `WorkspaceGuidance` (`text`), `Automation` (`team`, `name`, `trigger`, `instructions`) and `Setting` (`where`, `value`, for any setting Linear's API cannot write).
+- **`AgentSkill`:** `AgentSkillCreateInput`, built from a skill file.
 
-A skill's `metadata.title` and `metadata.team` become the Linear skill's title and team. A team's
-Automations can use only skills shared with that team, so a configuration repo shares Canola's
-skills with a manifest that adds the team:
+## Skills
+
+Canola builds an `AgentSkill` from each skill file. It reads Canola's own skills and your custom
+skills in `.agents/skills/`. Every built skill ends with the enabled rules, the protocol and the
+tracker file.
+
+- **`metadata.title`:** becomes the Linear skill's title.
+- **`metadata.team`:** becomes the team the skill is shared with.
+
+A team's Automations can use only the skills shared with that team. To share one of Canola's
+skills, add a manifest with the team:
 
 ```yaml
 kind: AgentSkill
@@ -29,37 +54,31 @@ spec:
   team: ENG
 ```
 
-Canola ends every skill it applies, the repo's own included, with the enabled rules and the
-protocol. A repo skill cannot share a name with one of Canola's.
+A custom skill cannot share a name with one of Canola's skills.
 
-Linear's API cannot write workspace guidance, Automations or some settings, so canola versions them and tells a
-person what to do. `plan` lists each one that is new or changed in the repo, with step-by-step
-instructions. Once the steps are done, `canola complete <address>` records it, and plans stop
-listing it until the repo changes it again. The API can read Automations, so `complete` refuses
-one that is not in Linear yet, and `plan` lists it again if it is deleted.
+## Manual settings
 
-## The configuration repo
+Linear's API cannot write three kinds of setting. Canola keeps them in git and tells a person what
+to do.
+
+- **`WorkspaceGuidance`:** the house style, in `text`.
+- **`Automation`:** `team`, `name`, `trigger` and `instructions`.
+- **`Setting`:** `where` and `value`, for any other setting the API cannot write.
+
+`plan` lists each manual setting that is new or changed, with the steps to take in Linear. After
+the steps, `canola complete <address>` records it. `plan` then stops listing it until the repo
+changes it. For an Automation, `complete` first checks that it exists in Linear. `plan` lists it
+again if someone deletes it.
+
+## Repo layout
 
 ```
-linear/*.yaml
-.agents/skills/<name>/SKILL.md   optional: skills of the team's own
-canola.yaml              optional: which rules are on, with their options
-canola.state.json        written by canola
-.claude/skills/          written by canola skills; git-ignored
-package.json             "canola": "github:zacchaeuschok/canola-linear#<commit>"
+linear/*.yaml                   the settings
+.agents/skills/<name>/SKILL.md  custom skills, optional
+canola.yaml                     the rules, optional
+canola.state.json               what Canola last saved, written by apply
+.claude/skills/                 skills written by canola skills, git-ignored
+package.json                    "canola": "github:zacchaeuschok/canola-linear#<commit>"
 ```
 
-```sh
-export LINEAR_API_KEY=lin_api_…   # a personal API key: skills and labels are managed by members
-npx canola import                 # once: adopt what already exists
-npx canola plan
-npx canola apply
-npx canola complete Automation/capture   # after taking the steps plan listed
-npx canola skills                 # write the skills for laptop sessions
-```
-
-`+` creates, `~` updates, `!` is a step to take by hand. A resource someone changed in Linear shows as
-drift, and `apply` restores the repo's version. Canola never deletes.
-
-In CI, run `plan` on pull requests, and on merges to `main` run `apply` and commit
-`canola.state.json`.
+A setting someone changed in Linear shows as `~` in `plan`. `apply` restores the repo's version.

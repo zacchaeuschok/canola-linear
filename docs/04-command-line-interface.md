@@ -1,48 +1,40 @@
 # Command line
 
+The `canola` command builds the skills, lints your issues and keeps Linear's settings in git.
+
 ```sh
 npx github:zacchaeuschok/canola-linear <command>
 ```
 
 In a configuration repo that lists Canola in `package.json`, `npx canola <command>` runs the pinned
-version.
+version. [Configure](03-configure.md#command-line-settings) describes `LINEAR_API_KEY` and
+`--root`.
 
-- **`LINEAR_API_KEY`:** a Linear personal API key. Every command except `skills` needs it.
-- **`--root <path>`:** the folder that holds `canola.yaml`, `linear/` and `.agents/skills/`.
-  Default: the current folder.
+1. [init](#init)
+2. [lint](#lint)
+3. [skills](#skills)
+4. [plugin](#plugin)
+5. [import](#import)
+6. [plan](#plan)
+7. [apply](#apply)
+8. [complete](#complete)
 
-Each command's icon says what it changes:
+## init
 
-- 👀 reads only.
-- 📝 writes files in your folder.
-- ✏️ writes to Linear.
+`init` sets Canola up in a folder and names the next command to run. It changes nothing in Linear.
 
-## 📝 `init`
+- **Key:** checks your key with Linear and names the workspace.
+- **Rules:** writes `canola.yaml` with every rule listed, unless one exists.
+- **Skills:** writes the built skills to `.claude/skills`.
+- **Problems:** counts the problems `lint` finds.
+- **Warnings:** names each team with no Workstream labels.
 
-Sets Canola up in a folder and shows what to run next.
+`init` writes only what is missing. Run it again to see where setup stands.
 
-- Checks that Linear accepts your key, and names the workspace.
-- Writes `canola.yaml` with every rule listed, unless one exists.
-- Writes the skills to `.claude/skills`.
-- Counts the problems `lint` finds.
-- Warns about each team with no Workstream labels.
+## lint
 
-It writes only what is missing, so running it again reports where setup stands.
-
-## 📝 `plugin [folder]`
-
-Writes the skills as a plugin, by default to `plugin/`.
-
-- The plugin holds the five skills, with your rules, and the Linear MCP server.
-- It has manifests for Agent Plugins, Claude Code and Codex.
-- A team can run it in its configuration repo and install its own plugin from there.
-
-This repo's `plugin/` is built with the recommended rules. CI fails when it is out of date.
-
-## 👀 `lint`
-
-Lists the problems in every open issue outside Triage. It runs the 🔍 rules, the ones with a check
-in code.
+`lint` lists the problems in every open issue outside Triage. It runs the seven rules that have a
+check in code. It changes nothing.
 
 ```
 ENG-1337   error  starts with "Rotate", not one of Decide, Ship, Fix, Secure, Submit, Meet  title-verb
@@ -50,47 +42,57 @@ ENG-1337   error  starts with "Rotate", not one of Decide, Ship, Fix, Secure, Su
 23 problems (15 errors, 8 warnings) in 84 open issues
 ```
 
-- Each line shows the issue or person, the severity, the message and the rule.
-- It exits with 1 when any problem is an error. CI can fail on it.
+Each line shows the issue or person, the severity, the message and the rule. `lint` exits with 1
+when any problem is an error. CI can fail on it.
 
-## 📝 `skills [folder]`
+## skills
 
-Writes every skill to `folder/<name>/SKILL.md`, for Claude Code.
+`skills [folder]` writes every built skill to `folder/<name>/SKILL.md`, for Claude Code. It needs
+no API key.
 
-- The default folder is `.claude/skills`.
-- Each skill ends with the enabled rules, the protocol and your workspace guidance.
-- It includes your own skills from `.agents/skills/`.
-- It needs no API key.
+- **Folder:** `.claude/skills` by default.
+- **Contents:** each skill ends with the enabled rules, the protocol, the tracker file and your
+  workspace guidance.
+- **Custom skills:** it includes your skills from `.agents/skills/`.
 
-## 📝 `import`
+## plugin
 
-Adopts settings that already exist in Linear and match one in `linear/*.yaml` by name.
+`plugin [folder]` writes the built skills as a plugin, in `plugin/` by default. It needs no API
+key.
 
-- It records each one in `canola.state.json`.
-- It changes nothing in Linear.
-- Run it once before the first `apply`, so Canola updates your labels instead of creating copies.
+- **Skills:** the five skills, built with your rules.
+- **MCP server:** Linear's, from the tracker file.
+- **Manifests:** one each for Agent Plugins, Claude Code and Codex.
 
-## 👀 `plan`
+A team can build its own plugin in its configuration repo and install it from there. This repo's
+`plugin/` uses the recommended rules. CI fails when it is out of date.
 
-Shows what `apply` would change, one line per setting:
+## import
 
-- `+` Canola will create it.
-- `~` Canola will update it. A setting someone changed in Linear shows here.
-- `!` A person must set it by hand. The steps follow under "Set by hand".
+`import` adopts settings that already exist in Linear and match one in `linear/*.yaml` by name. It
+records each one in `canola.state.json` and changes nothing in Linear. Run it once before the first
+`apply`. Canola then updates your labels instead of creating copies.
 
-It checks every setting against Linear's schema. It lists each fault and exits with 1.
+## plan
 
-## ✏️ `apply`
+`plan` shows what `apply` would change, one line per setting. It changes nothing.
 
-Changes Linear to match the repo.
+- **`+`:** Canola will create the setting.
+- **`~`:** Canola will update the setting. A setting someone changed in Linear shows here.
+- **`!`:** a person must make the change by hand. The steps follow under "Set by hand".
 
-- It stores the skills in Linear, with the rules written into them.
-- It records each change in `canola.state.json`. Commit that file.
-- It writes nothing when `plan` finds a fault.
-- It never deletes anything in Linear.
+`plan` also checks every setting against Linear's schema. It lists each fault and exits with 1.
 
-## 📝 `complete <address>`
+## apply
 
-Records that a person took the steps `plan` listed, such as `Automation/remind`. `plan` stops
-listing it until the repo changes it. For an Automation, it first checks that the Automation
-exists in Linear.
+`apply` changes Linear to match the repo. It saves nothing when `plan` finds a fault.
+
+- **Skills:** stores the built skills in Linear.
+- **State:** records each change in `canola.state.json`. Commit that file.
+- **Deletes:** none. Canola never deletes anything in Linear.
+
+## complete
+
+`complete <address>` records that a person took the steps `plan` listed, such as
+`Automation/remind`. `plan` stops listing that setting until the repo changes it. For an
+Automation, `complete` first checks that it exists in Linear.

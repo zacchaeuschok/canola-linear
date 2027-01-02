@@ -2,11 +2,11 @@
 
 > ESLint for a Linear workspace. Rules say what a good issue looks like, `canola lint` lists the issues that break them, and agent skills fix them or ask a person.
 
-To set Canola up for a user, follow "For coding agents" in Getting started.
+To set Canola up for a user, follow "Agent instructions" in Getting started.
 
 ## Docs
 
-- [Getting started](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/01-getting-started.md): setup steps, with a section for coding agents
+- [Getting started](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/01-getting-started.md): setup steps, with instructions for coding agents
 - [Core concepts](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/02-core-concepts.md): the parts of Canola and how the rules reach the skills
 - [Configure](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/03-configure.md): every setting and where it lives
 - [Command line](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/04-command-line-interface.md): every command
