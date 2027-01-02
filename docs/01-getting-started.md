@@ -83,8 +83,10 @@ The command line lints your whole workspace and writes a `canola.yaml` you can c
 
 ## Team setup
 
-A configuration repo pins Canola's version and holds the team's rules. Automations then run the
-skills every day.
+A team keeps Canola in a configuration repo. The repo pins Canola's version and holds the team's
+rules. Git gives each change a review and a history. Automations then run the skills every day.
+
+One person needs only a folder. Git is optional, and these steps work the same without it.
 
 1. **Repo:** create it and install Canola.
 
