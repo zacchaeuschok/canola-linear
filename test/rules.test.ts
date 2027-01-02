@@ -58,8 +58,8 @@ describe("rules", () => {
     expect(() => rulesFor(repo("rules:\n  no-such-rule: error\n"))).toThrow(/names no rule: no-such-rule/);
   });
 
-  it("lists every rule file in docs/rules.md", () => {
-    const docs = readFileSync(new URL("../docs/rules.md", import.meta.url), "utf8");
+  it("lists every rule file in docs/05-rules.md", () => {
+    const docs = readFileSync(new URL("../docs/05-rules.md", import.meta.url), "utf8");
     const ids = readdirSync(new URL("../rules", import.meta.url)).map((file) => file.slice(0, -3));
     expect(ids.filter((id) => !docs.includes(`[\`${id}\`](../rules/${id}.md)`))).toEqual([]);
   });

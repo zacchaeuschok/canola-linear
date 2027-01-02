@@ -46,4 +46,4 @@ Every skill ends with the enabled rules, then the protocol.
 - **Run it twice** over the same issues. The second run must save nothing.
 - **Change a field by hand,** then run Reconcile. It must leave the field alone.
 
-[Integrations](integrations.md) shows where the skills run and when.
+[Integrations](07-integrations.md) shows where the skills run and when.

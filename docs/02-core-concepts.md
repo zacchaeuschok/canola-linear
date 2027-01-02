@@ -39,7 +39,7 @@ Every rule is one of two kinds:
   - Their reply is saved on the issue.
 
 🔍 Seven rules also have a check in code, which `lint` runs. The other six need an agent's
-judgement. [Rules](rules.md) marks each one.
+judgement. [Rules](05-rules.md) marks each one.
 
 ## `canola.yaml` turns rules on
 
@@ -80,7 +80,7 @@ Canola writes the rules into each skill.
 - **Remind** 🧪 asks people in one Slack thread about the 💡 issues that need their answer.
 - **Brief** 🧪 sends one person a morning message about what needs them today.
 
-[Skills](skills.md) describes each one. 🧪 marks a beta.
+[Skills](06-skills.md) describes each one. 🧪 marks a beta.
 
 ## The protocol stops writers undoing each other
 
@@ -108,4 +108,4 @@ and skills in `linear/*.yaml`.
 - `canola plan` shows what would change.
 - `canola apply` changes Linear to match.
 
-[Settings as code](settings.md) lists every kind of setting.
+[Settings as code](08-settings.md) lists every kind of setting.

@@ -124,7 +124,7 @@ export function starterConfig(): string {
     "#   off    the skills and lint ignore it",
     "# 🔧 Canola fixes it.  💡 Canola asks a person.",
     "# The skills carry a copy of these rules: run `canola apply` or `canola skills` after a change.",
-    "# Every rule: https://github.com/zacchaeuschok/canola-linear/blob/main/docs/rules.md",
+    "# Every rule: https://github.com/zacchaeuschok/canola-linear/blob/main/docs/05-rules.md",
     "extends: recommended",
     "rules:",
     ...lines,

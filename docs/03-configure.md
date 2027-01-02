@@ -12,7 +12,7 @@ Every setting lives in one of two places:
   - Automations: when each skill runs, what it reads and where it posts.
 
 The command line takes two more: `LINEAR_API_KEY` and `--root`.
-[Command line](command-line-interface.md) describes them.
+[Command line](04-command-line-interface.md) describes them.
 
 ## Rules: `canola.yaml`
 
@@ -34,7 +34,7 @@ rules:
   - `warn`: `lint` reports it and exits with 0.
   - `off`: the skills and `lint` ignore it.
 - **Options** replace the rule's defaults one at a time. Options you leave out keep their default.
-  [Rules](rules.md) lists every option.
+  [Rules](05-rules.md) lists every option.
 
 Run `canola apply` or `canola skills` after a change. The skills carry a copy of the rules.
 
@@ -107,4 +107,4 @@ Automations.
 - **Instructions:** type `/` to pick the skill, then name its scope. Remind and Brief also name the
   one channel or person they post to.
 
-[Integrations](integrations.md) gives the usual schedule.
+[Integrations](07-integrations.md) gives the usual schedule.

@@ -17,7 +17,7 @@ Paste this into Claude Code, Codex or Cursor:
 
 ```text
 Set up Canola for my Linear workspace. Read
-https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/getting-started.md
+https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/01-getting-started.md
 and follow "For coding agents" exactly. Stop and tell me when a step needs me.
 ```
 
@@ -91,7 +91,7 @@ skills every day.
 2. **Add Workstream labels** to each team. They say which work Canola admits from Triage.
    [`examples/engineering`](../examples/engineering) has a full set to copy into `linear/`.
 3. **Share the skills** with the team that will run them, in `linear/skills.yaml`.
-   [Integrations](integrations.md#linear-automations) shows the format.
+   [Integrations](07-integrations.md#linear-automations) shows the format.
 4. **Check and apply:**
 
    ```sh

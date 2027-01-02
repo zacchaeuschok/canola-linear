@@ -10,12 +10,12 @@
 </p>
 
 <p align="center">
-  <a href="docs/getting-started.md">Getting started</a> |
-  <a href="docs/core-concepts.md">Core concepts</a> |
-  <a href="docs/configure.md">Configure</a> |
-  <a href="docs/rules.md">Rules</a> |
-  <a href="docs/command-line-interface.md">Command line</a> |
-  <a href="docs/integrations.md">Integrations</a>
+  <a href="docs/01-getting-started.md">Getting started</a> |
+  <a href="docs/02-core-concepts.md">Core concepts</a> |
+  <a href="docs/03-configure.md">Configure</a> |
+  <a href="docs/04-command-line-interface.md">Command line</a> |
+  <a href="docs/05-rules.md">Rules</a> |
+  <a href="docs/07-integrations.md">Integrations</a>
 </p>
 
 Canola is ESLint for a Linear workspace. It keeps your issues up to date with what your team says
@@ -75,11 +75,11 @@ Next:
 
 ```text
 Set up Canola for my Linear workspace. Read
-https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/getting-started.md
+https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/01-getting-started.md
 and follow "For coding agents" exactly. Stop and tell me when a step needs me.
 ```
 
-[Getting started](docs/getting-started.md) also sets Canola up for a whole team.
+[Getting started](docs/01-getting-started.md) also sets Canola up for a whole team.
 
 ## Configuration
 
@@ -92,7 +92,7 @@ rules:
   work-in-progress: [warn, { max: 3 }]
 ```
 
-`drift` and `work-in-progress` are names of [rules](docs/rules.md). The first value is the
+`drift` and `work-in-progress` are names of [rules](docs/05-rules.md). The first value is the
 severity:
 
 - `"off"`: the skills and `lint` ignore the rule.
@@ -100,7 +100,7 @@ severity:
 - `"error"`: `lint` reports it and exits with 1.
 
 The object after the severity sets the rule's options. The skills carry a copy of the rules, so run
-`skills` or `apply` after a change. [Configure](docs/configure.md) covers every other setting.
+`skills` or `apply` after a change. [Configure](docs/03-configure.md) covers every other setting.
 
 ## Status
 

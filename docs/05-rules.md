@@ -1,7 +1,7 @@
 # Rules
 
 Every rule is on in `recommended`. Change a rule's severity or options in
-[`canola.yaml`](configure.md#rules-canolayaml).
+[`canola.yaml`](03-configure.md#rules-canolayaml).
 
 - 🔧 **Canola fixes it.** Reconcile or Report saves the fix, like `eslint --fix`. Recommended:
   `error`.
