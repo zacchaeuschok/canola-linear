@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "canola",
+  "version": "0.3.0",
+  "description": "ESLint for a Linear workspace: rules, agent skills that fix or ask about them, a linter, and optional settings as code.",
+  "author": {
+    "name": "zacchaeuschok"
+  }
+}

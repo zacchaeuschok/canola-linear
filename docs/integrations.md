@@ -1,6 +1,14 @@
 # Integrations
 
-The skills run in Linear or in Claude Code. The `canola` command runs in CI.
+Canola runs in two loops, like ESLint in an editor and in CI:
+
+- ✍️ **The editor loop:** you run one skill on one issue in your agent and watch it. Use it to try
+  Canola, change a rule or test a skill.
+- ⏰ **The scheduled loop:** a runtime runs each skill every day for the whole team. Linear
+  Automations, Claude Managed Agents, Codex cloud and GitHub Actions can all do it.
+
+Both loops run the same skills with the same rules. The protocol lets them save to one workspace at
+the same time.
 
 ## One working day
 
@@ -37,13 +45,16 @@ Business and Enterprise plans.
      `/Remind on every team's open issues, posting in #engineering.`
 4. **Record it** with `canola complete Automation/remind`, if you keep settings as code.
 
-## Claude Code
+## Claude Code and Codex
 
-Claude Code, or any agent that reads Agent Skills, runs the same skills on a laptop or a server.
-Use it when your plan has no Automations, or to test a change before you apply it.
+Any agent that reads Agent Skills runs the same skills on a laptop or a server. Use it for the
+editor loop, or for the scheduled loop when your plan has no Automations.
 
-1. **Run `canola init`** or `canola skills` to write the skills to `.claude/skills`.
-2. **Connect MCP servers** for Linear and for every source the skill reads.
+1. **Install the skills** one of two ways:
+   - the plugin: `/plugin install canola --marketplace zacchaeuschok/canola-linear`, which also
+     connects Linear's MCP server;
+   - your team's rules: `canola skills` writes them to `.claude/skills`.
+2. **Connect MCP servers** for every other source the skill reads, such as Slack and Gmail.
 3. **Run a skill** once, or on a schedule with cron:
 
    ```sh

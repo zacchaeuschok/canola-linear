@@ -1,7 +1,7 @@
 // Reads the repo's resources: manifests in linear/*.yaml, each document { kind, name, spec }, and
 // Agent Skills, the open standard Linear's agent also reads. Skills come from the repo's
 // .agents/skills/<name>/SKILL.md and from Canola's own skills/<name>/SKILL.md. Every skill ends with
-// the team's enabled rules and skills/protocol.md, the way each writer saves to Linear.
+// the team's enabled rules, skills/protocol.md and trackers/linear.md.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,13 +30,19 @@ function skillDirsIn(folder: string): string[] {
     : [];
 }
 
+// The tracker file says what the skills' general words mean in Linear, the only tracker so far, and
+// names the MCP server agents reach Linear through.
+const TrackerFront = z.object({ mcp: z.string().url() }).strict();
+const trackerMatch = readFileSync(fileURLToPath(new URL("../trackers/linear.md", import.meta.url)), "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)!;
+export const tracker = { ...TrackerFront.parse(parse(trackerMatch[1])), text: trackerMatch[2].trim() };
+
 /**
  * Every skill as the SKILL.md text an agent reads, keyed by its folder name: the repo's own skills,
- * then Canola's, each followed by the team's enabled rules and the protocol. The same text is applied to Linear and written for
+ * then Canola's, each followed by the team's enabled rules, the protocol and the tracker file. The same text is applied to Linear and written for
  * laptop sessions, so both runtimes follow the same steps.
  */
 export function skillsIn(root: string): { name: string; text: string }[] {
-  const ending = `${rulesSection(rulesFor(root))}\n\n${readFileSync(join(canolaSkills, "protocol.md"), "utf8").trim()}`;
+  const ending = `${rulesSection(rulesFor(root))}\n\n${readFileSync(join(canolaSkills, "protocol.md"), "utf8").trim()}\n\n${tracker.text}`;
   return [...skillDirsIn(join(root, ".agents", "skills")), ...skillDirsIn(canolaSkills)].map((dir) => ({
     name: dir.split(/[\\/]/).pop()!,
     text: `${readFileSync(join(dir, "SKILL.md"), "utf8").trimEnd()}\n\n${ending}\n`,

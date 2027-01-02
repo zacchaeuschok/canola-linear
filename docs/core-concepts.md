@@ -62,10 +62,11 @@ rules:
 ESLint reads its config file every time it runs. Linear's agent cannot read your repository, so
 Canola writes the rules into each skill.
 
-- **`canola skills` and `canola apply`** build each skill from three parts:
+- **`canola skills` and `canola apply`** build each skill from four parts:
   1. the skill's own steps, from `skills/<name>/SKILL.md`;
   2. a Rules section, with every enabled rule and its options filled in;
-  3. the protocol, from `skills/protocol.md`.
+  3. the protocol, from `skills/protocol.md`;
+  4. the tracker file, from `trackers/linear.md`.
 - **After you change `canola.yaml`,** run `apply` to update the skills in Linear, or `skills` to
   update them on your laptop. Until then, the skills follow the old rules.
 - **On a laptop,** `canola skills` also adds your workspace guidance. Linear gives its own agent
@@ -88,6 +89,16 @@ People, Git automations, integrations and Canola all save to one workspace.
 - **Each skill records what it saved** in a `Canola saved` line on the issue.
 - **It changes a field only while the field still holds that value.** A person's edit always wins.
 - **Kubernetes does the same** with server-side apply, which records who owns each field.
+
+## One file holds everything about Linear
+
+The steps, rules and protocol name the tracker's features in general words: Triage, Waiting, Agent
+notes, attaching a source. `trackers/linear.md` says what each word means in Linear.
+
+- **For the skills,** another tracker needs one more file, such as `trackers/github.md`. The steps,
+  rules and protocol stay the same.
+- **For the `canola` command,** another tracker also needs code: `lint` reads issues through
+  Linear's API, and settings as code is Linear only.
 
 ## Linear's settings can live in git
 

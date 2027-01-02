@@ -23,6 +23,19 @@ and follow "For coding agents" exactly. Stop and tell me when a step needs me.
 
 The agent runs every step it can. It stops for the one thing only you can do: creating the API key.
 
+## 🧩 Try one skill with the plugin
+
+The fastest way to see Canola work needs no API key:
+
+1. **Install the plugin** in Claude Code:
+
+   ```text
+   /plugin install canola --marketplace zacchaeuschok/canola-linear
+   ```
+
+2. **Sign in to Linear** when `/mcp` asks.
+3. **Run one skill on one issue:** `Use canola:reconcile on ENG-1337`.
+
 ## 🧑‍💻 Set up yourself
 
 1. **Set your key** in the terminal you will use:

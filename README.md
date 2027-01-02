@@ -33,11 +33,30 @@ Fixes are saved without asking anyone. Questions go to the one person who can an
 
 ## Quick start
 
-Set your Linear personal API key, from Settings → Security & access, then run `init`. It changes
-nothing in Linear.
+There are two ways to start. Neither changes Linear until you say so.
+
+### 🧩 Install the plugin in your agent
+
+The plugin adds the five skills and connects Linear's MCP server. It needs no API key.
+
+```text
+/plugin install canola --marketplace zacchaeuschok/canola-linear
+```
+
+Sign in to Linear when `/mcp` asks, then try one skill on one issue:
+
+```text
+Use canola:reconcile on ENG-1337
+```
+
+In Codex, add the marketplace with `codex plugin marketplace add zacchaeuschok/canola-linear`.
+
+### ⌨️ Lint your workspace with the CLI
+
+`init` checks your key, writes `canola.yaml` with every rule listed, and counts the problems:
 
 ```sh
-export LINEAR_API_KEY=lin_api_…
+export LINEAR_API_KEY=lin_api_…   # Linear: Settings → Security & access
 npx github:zacchaeuschok/canola-linear init
 ```
 
@@ -52,7 +71,7 @@ Next:
   claude "Use the reconcile skill on ENG-1337"
 ```
 
-🤖 **Or let your coding agent do it.** Paste this into Claude Code, Codex or Cursor:
+🤖 **Or let your coding agent set it up.** Paste this into Claude Code, Codex or Cursor:
 
 ```text
 Set up Canola for my Linear workspace. Read
@@ -86,6 +105,6 @@ The object after the severity sets the rule's options. The skills carry a copy o
 ## Status
 
 - ✅ **Stable:** the rules, `init`, `lint`, Capture, Reconcile and Report.
-- 🧪 **Beta:** Remind and Brief.
+- 🧪 **Beta:** Remind, Brief, and the plugin for Claude Code, Codex and Agent Plugins hosts.
 - ⚠️ **Depends on Linear's betas:** Linear Agent, and Automations on Linear's Business and
   Enterprise plans.

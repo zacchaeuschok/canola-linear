@@ -24,7 +24,7 @@ describe("manifests", () => {
     expect(resources.slice(1).map((resource) => resource.name)).toEqual(["sort-issue", "brief", "capture", "reconcile", "remind", "report"]);
     expect(resources[1].spec).toMatchObject({ title: "Sort issue", team: "ENG" });
     for (const skill of resources.slice(1)) {
-      expect(String(skill.spec.body)).toMatch(/\n\n## Rules\n[\s\S]*### title-verb \(fix\)[\s\S]*\n\n## Protocol\n[\s\S]*Sources are read-only/);
+      expect(String(skill.spec.body)).toMatch(/\n\n## Rules\n[\s\S]*### title-verb \(fix\)[\s\S]*\n\n## Protocol\n[\s\S]*Sources are read-only[\s\S]*\n\n## Tracker: Linear\n/);
     }
   });
 

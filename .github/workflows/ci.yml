@@ -14,3 +14,5 @@ jobs:
       - run: npm ci
       - run: npm run types
       - run: npm test
+      - name: The committed plugin matches the skills and rules
+        run: node src/cli.ts plugin && git diff --exit-code plugin

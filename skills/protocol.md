@@ -1,6 +1,6 @@
 ## Protocol
 
-Several writers save to this Linear workspace: Canola's skills on Linear and on laptops, people, Git automations and integrations. Follow these rules on every save, so the writers never undo each other's work. The Rules section says what a well-kept issue or project looks like; these rules say how to save it.
+Several writers save to this workspace: Canola's skills, wherever they run, people, Git automations and integrations. Follow these rules on every save, so the writers never undo each other's work. The Rules section says what a well-kept issue or project looks like; these rules say how to save it.
 
 1. Identity. The issue is the key for all work. Link a source to an issue by attaching the source's URL. Normalise a URL before you look it up or attach it:
    - A chat link points at the first message of its thread, without query parameters.

@@ -5,8 +5,9 @@
 // apply: change Linear to match the repo, recording each change in canola.state.json.
 // complete: record that a person took the steps plan listed for a resource the API cannot write.
 // skills: write every skill for laptop sessions, which read .claude/skills.
+// plugin: write the skills as a plugin for Claude Code, Codex and any host that reads Agent Plugins.
 // lint: list the problems the rules' checks find in open issues. Needs no configuration repo.
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LinearClient } from "@linear/sdk";
 import { Command } from "commander";
@@ -25,7 +26,7 @@ import {
   workflowStateProvider,
 } from "./linear/providers.ts";
 import { openIssuesIn, workspaceIn } from "./linear/workspace.ts";
-import { resourcesIn, skillsIn } from "./manifests.ts";
+import { resourcesIn, skillsIn, tracker } from "./manifests.ts";
 import { problemsIn, rulesFor, starterConfig } from "./rules.ts";
 
 function linearFor(env: NodeJS.ProcessEnv): LinearClient {
@@ -136,6 +137,25 @@ program
   .description("Write every skill, with the protocol and the workspace guidance, for laptop sessions")
   .action((folder = join(paths().root, ".claude", "skills")) => {
     for (const path of writeSkills(paths().root, folder)) console.log(`  wrote ${path}`);
+  });
+
+program
+  .command("plugin [folder]")
+  .description("Write the skills as a plugin, with the Linear MCP server, for Claude Code, Codex and Agent Plugins hosts")
+  .action((folder = join(paths().root, "plugin")) => {
+    const canola = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    const about = { name: "canola", version: canola.version, description: canola.description, author: { name: "zacchaeuschok" } };
+    const write = (path: string, value: unknown) => {
+      mkdirSync(join(folder, path, ".."), { recursive: true });
+      writeFileSync(join(folder, path), `${JSON.stringify(value, null, 2)}\n`);
+    };
+    // Agent Plugins is the portable format. Claude Code reads .claude-plugin/ and .mcp.json.
+    write("plugin.json", { $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", ...about });
+    write("mcp.json", { $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", mcpServers: { linear: { type: "streamable-http", url: tracker.mcp } } });
+    write(".claude-plugin/plugin.json", about);
+    write(".mcp.json", { mcpServers: { linear: { type: "http", url: tracker.mcp } } });
+    rmSync(join(folder, "skills"), { recursive: true, force: true });
+    console.log(`  wrote the canola plugin with ${writeSkills(paths().root, join(folder, "skills")).length} skills to ${folder}`);
   });
 
 program.command("init").description("Set Canola up in this folder, check the Linear key and show what to run next").action(async () => {

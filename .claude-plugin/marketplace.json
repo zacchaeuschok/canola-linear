@@ -1,0 +1,11 @@
+{
+  "name": "canola",
+  "owner": { "name": "zacchaeuschok" },
+  "plugins": [
+    {
+      "name": "canola",
+      "source": "./plugin",
+      "description": "Rules for a Linear workspace, and the skills that fix them or ask a person."
+    }
+  ]
+}

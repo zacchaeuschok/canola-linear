@@ -1,6 +1,6 @@
 ---
 name: remind
-description: Every working day, ask each person in one Slack thread about the few issues that need their answer, and save their replies to Linear.
+description: Every working day, ask each person in one Slack thread about the few issues that need their answer, and save their replies to the tracker.
 metadata:
   title: Remind
 ---

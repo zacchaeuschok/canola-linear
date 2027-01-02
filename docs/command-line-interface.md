@@ -29,6 +29,16 @@ Sets Canola up in a folder and shows what to run next.
 
 It writes only what is missing, so running it again reports where setup stands.
 
+## 📝 `plugin [folder]`
+
+Writes the skills as a plugin, by default to `plugin/`.
+
+- The plugin holds the five skills, with your rules, and the Linear MCP server.
+- It has manifests for Agent Plugins, Claude Code and Codex.
+- A team can run it in its configuration repo and install its own plugin from there.
+
+This repo's `plugin/` is built with the recommended rules. CI fails when it is out of date.
+
 ## 👀 `lint`
 
 Lists the problems in every open issue outside Triage. It runs the 🔍 rules, the ones with a check

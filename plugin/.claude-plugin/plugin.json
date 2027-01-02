@@ -1,0 +1,8 @@
+{
+  "name": "canola",
+  "version": "0.3.0",
+  "description": "ESLint for a Linear workspace: rules, agent skills that fix or ask about them, a linter, and optional settings as code.",
+  "author": {
+    "name": "zacchaeuschok"
+  }
+}

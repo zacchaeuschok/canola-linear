@@ -1,10 +1,10 @@
 ---
 name: brief
-description: Every working morning, tell one person what needs them today, across Linear, code review, calendar and inboxes, in one message they can read in two minutes.
+description: Every working morning, tell one person what needs them today, across the tracker, code review, calendar and inboxes, in one message they can read in two minutes.
 metadata:
   title: Brief
 ---
-Write one person's morning brief: what only they can move today, and what changed that they should know. The instructions name the person and the one place to post it, such as a direct message to them. This skill may post there, as an exception to the protocol's rule on sources. It changes nothing in Linear.
+Write one person's morning brief: what only they can move today, and what changed that they should know. The instructions name the person and the one place to post it, such as a direct message to them. This skill may post there, as an exception to the protocol's rule on sources. It changes nothing in the tracker.
 
 ## Gather
 

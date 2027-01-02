@@ -11,6 +11,7 @@
     "canola": "node src/cli.ts",
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
+    "plugin": "node src/cli.ts plugin",
     "types": "tsc --noEmit",
     "prepare": "npm run build"
   },
@@ -30,7 +31,8 @@
     "dist",
     "skills",
     "rules",
-    "configs"
+    "configs",
+    "trackers"
   ],
   "engines": {
     "node": ">=22.18"
