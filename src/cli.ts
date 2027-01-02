@@ -180,7 +180,7 @@ program.command("init").description("Set Canola up in this folder, check the Lin
 
   for (const team of workspace.teams.filter((team) => !team.hasWorkstreams))
     console.log(
-      `\n! ${team.key} has no Workstream labels. Reconcile declines every issue that fits no Workstream, so it would cancel all of ${team.key}'s Triage.\n  Add them before you run Reconcile: https://github.com/zacchaeuschok/canola-linear/blob/main/docs/03-configure.md#admission-workstream-labels`,
+      `\n! ${team.key} has no Workstream labels. Reconcile declines every issue that fits no Workstream, so it would cancel all of ${team.key}'s Triage.\n  Add them before you run Reconcile: https://github.com/zacchaeuschok/canola-linear/blob/main/docs/03-configure.md#workstream-labels`,
     );
 
   const canola = existsSync(join(root, "node_modules", "canola")) ? "npx canola" : "npx github:zacchaeuschok/canola-linear";
