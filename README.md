@@ -11,26 +11,14 @@ Canola keeps your Linear issues up to date with what your team says and does. It
 for a Linear workspace: rules say what a good issue looks like, `lint` finds the issues that break
 them, and agent skills fix them or ask the right person.
 
-```mermaid
-flowchart LR
-  sources["Slack, email,<br/>meetings, pull requests"] -->|"what people said"| capture["Capture"]
-  capture -->|"files and updates issues"| linear[("Linear")]
-  rules[/"Rules"/] -->|"what a good issue is"| reconcile["Reconcile<br/>Report"]
-  linear <-->|"fixes"| reconcile
-  linear -->|"choices for a person"| ask["Remind<br/>Brief"]
-  ask <-->|"questions and answers"| team["Your team"]
-```
-
 ## One issue, start to finish
 
-1. **Monday, in Slack.** Sam writes: "Can we have the Acme demo ready by 7 Jan?"
-2. **Within the hour, Capture** files *Ship the Acme demo* in Triage, with a link to Sam's message.
-3. **Tuesday morning, Reconcile** admits it, assigns Priya, sets the due date to 7 Jan and the
-   priority to High, because a customer is waiting.
-4. **Thursday, Priya's pull request merges.** Reconcile ticks the matching *Done when* box.
-5. **8 Jan, Remind** posts in #engineering: "@Priya Ship the Acme demo: due 7 Jan. Done, or what
-   is the new date?"
-6. **Priya replies "14 Jan".** Remind saves the new date on the issue.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/one-issue-dark.svg">
+  <img alt="One issue, start to finish. Monday: someone asks in Slack for the Acme demo by 7 Jan, and Capture files it in Triage. Tuesday: Reconcile admits it and assigns Priya, fixing the workstream and owner rules. Thursday: Priya's pull request merges and Reconcile ticks the Done when box. 8 Jan: Remind asks whether it is done or what the new date is, for the overdue rule. Priya replies 14 Jan and Remind saves the new due date." src="docs/assets/one-issue-light.svg">
+</picture>
+
+Fixes are saved without asking anyone. Questions go to the one person who can answer them.
 
 ## Installation and usage
 
