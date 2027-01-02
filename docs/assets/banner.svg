@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 280" width="1280" height="280" role="img" aria-label="Canola: ESLint for your Linear workspace">
+  <rect x="0.5" y="0.5" width="1279" height="279" rx="16" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <g transform="translate(640 86) scale(1.35)">
+    <ellipse cx="0" cy="-17" rx="11" ry="16" fill="#BCCDE6"/>
+    <ellipse cx="17" cy="0" rx="16" ry="11" fill="#8DAAD6"/>
+    <ellipse cx="0" cy="17" rx="11" ry="16" fill="#0155BF"/>
+    <ellipse cx="-17" cy="0" rx="16" ry="11" fill="#0B2F66"/>
+    <circle r="5" fill="#FFFFFF"/>
+  </g>
+  <g font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="640" y="180" font-size="56" font-weight="600" fill="#1F1F1F" letter-spacing="-1">Canola</text>
+    <text x="640" y="222" font-size="22" fill="#666666">ESLint for your Linear workspace</text>
+  </g>
+</svg>

@@ -1,11 +1,22 @@
-# Canola
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Canola: ESLint for your Linear workspace" width="100%">
+</p>
 
-[Getting started](docs/getting-started.md) |
-[Core concepts](docs/core-concepts.md) |
-[Configure](docs/configure.md) |
-[Rules](docs/rules.md) |
-[Command line](docs/command-line-interface.md) |
-[Integrations](docs/integrations.md)
+<p align="center">
+  <a href="https://github.com/zacchaeuschok/canola-linear/actions/workflows/ci.yml"><img src="https://github.com/zacchaeuschok/canola-linear/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/github/package-json/v/zacchaeuschok/canola-linear?label=version&color=0155BF" alt="Version">
+  <img src="https://img.shields.io/badge/node-%E2%89%A522.18-0155BF" alt="Node 22.18 or later">
+  <a href="llms.txt"><img src="https://img.shields.io/badge/docs_for_agents-llms.txt-0155BF" alt="Docs for agents: llms.txt"></a>
+</p>
+
+<p align="center">
+  <a href="docs/getting-started.md">Getting started</a> |
+  <a href="docs/core-concepts.md">Core concepts</a> |
+  <a href="docs/configure.md">Configure</a> |
+  <a href="docs/rules.md">Rules</a> |
+  <a href="docs/command-line-interface.md">Command line</a> |
+  <a href="docs/integrations.md">Integrations</a>
+</p>
 
 Canola is ESLint for a Linear workspace. It keeps your issues up to date with what your team says
 and does.
@@ -16,10 +27,7 @@ and does.
 
 ## One issue, start to finish
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/one-issue-dark.svg">
-  <img alt="One issue, start to finish. Monday: someone asks in Slack for the Acme demo by 7 Jan, and Capture files it in Triage. Tuesday: Reconcile admits it and assigns Priya, fixing the workstream and owner rules. Thursday: Priya's pull request merges and Reconcile ticks the Done when box. 8 Jan: Remind asks whether it is done or what the new date is, for the overdue rule. Priya replies 14 Jan and Remind saves the new due date." src="docs/assets/one-issue-light.svg">
-</picture>
+<img alt="One issue, start to finish. Monday: someone asks in Slack for the Acme demo by 7 Jan, and Capture files it in Triage. Tuesday: Reconcile admits it and assigns Priya, fixing the workstream and owner rules. Thursday: Priya's pull request merges and Reconcile ticks the Done when box. 8 Jan: Remind asks whether it is done or what the new date is, for the overdue rule. Priya replies 14 Jan and Remind saves the new due date." src="docs/assets/one-issue.svg">
 
 Fixes are saved without asking anyone. Questions go to the one person who can answer them.
 
