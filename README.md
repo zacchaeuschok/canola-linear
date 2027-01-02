@@ -1,9 +1,11 @@
 # Canola
 
-[Rules](docs/rules.md) |
+[Getting started](docs/getting-started.md) |
+[Core concepts](docs/core-concepts.md) |
 [Configure](docs/configure.md) |
-[Skills](docs/skills.md) |
-[Settings as code](docs/settings.md)
+[Rules](docs/rules.md) |
+[Command line](docs/command-line-interface.md) |
+[Integrations](docs/integrations.md)
 
 Canola keeps your Linear issues up to date with what your team says and does. It works like ESLint
 for a Linear workspace: rules say what a good issue looks like, `lint` finds the issues that break
@@ -56,7 +58,9 @@ claude "Use the reconcile skill on ENG-1337"
 ```
 
 To keep the workspace right every day, run each skill on a schedule with a Linear Automation or
-cron. [Configure](docs/configure.md#automations) lists the usual schedule.
+cron. [Integrations](docs/integrations.md) shows the usual schedule, and
+[Getting started](docs/getting-started.md#set-up-a-configuration-repo) sets up a team's
+configuration repo.
 
 ## Configuration
 
@@ -77,8 +81,9 @@ severity:
 - `"error"`: turn the rule on. `lint` exits with 1.
 
 The object after the severity sets the rule's options, such as `max`. Without a `canola.yaml`, every
-rule is on with its default options. [Configure](docs/configure.md) covers the other settings:
-which work Canola admits, your house style, and when each skill runs.
+rule is on with its default options. The skills carry a copy of the rules, so run `skills` or
+`apply` again after a change. [Configure](docs/configure.md) covers the other settings: which work
+Canola admits, your house style, and when each skill runs.
 
 ## Status
 

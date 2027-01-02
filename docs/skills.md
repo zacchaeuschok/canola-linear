@@ -34,12 +34,9 @@ Kubernetes' answers:
 
 Every skill ends with the team's enabled rules, then the protocol.
 
-## Where the skills run
+[Integrations](integrations.md) shows where the skills run and when.
 
-- In Linear, an Automation starts Linear's agent with the skill. `apply` stores the skills.
-- On a laptop or a server, `claude -p "Use the reconcile skill"` or Codex on a schedule.
-  `canola skills` writes the skills, with the rules and the workspace guidance, to
-  `.claude/skills`. The session needs MCP servers for Linear, chat, email and meeting notes.
+## Test a skill
 
 To check a change to a skill, run it twice over the same scope: the second run must save nothing.
 Change a field by hand, then run Reconcile: it must leave the field alone.
