@@ -1,0 +1,16 @@
+# Canola
+
+> ESLint for a Linear workspace. Rules say what a good issue looks like, `canola lint` lists the issues that break them, and agent skills fix them or ask a person.
+
+To set Canola up for a user, follow "For coding agents" in Getting started.
+
+## Docs
+
+- [Getting started](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/getting-started.md): setup steps, with a section for coding agents
+- [Core concepts](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/core-concepts.md): the parts of Canola and how the rules reach the skills
+- [Configure](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/configure.md): every setting and where it lives
+- [Command line](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/command-line-interface.md): every command
+- [Rules](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/rules.md): every rule with its options
+- [Skills](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/skills.md): each skill and the protocol
+- [Integrations](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/integrations.md): Linear Automations, Claude Code and CI
+- [Settings as code](https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/settings.md): Linear settings in git

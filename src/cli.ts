@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// canola import: adopt what already exists in Linear. plan: show what apply would change.
+// canola init: set Canola up in a folder, check the Linear key and show what to run next. It writes
+// only what is missing, so running it again reports where setup stands.
+// import: adopt what already exists in Linear. plan: show what apply would change.
 // apply: change Linear to match the repo, recording each change in canola.state.json.
 // complete: record that a person took the steps plan listed for a resource the API cannot write.
 // skills: write every skill for laptop sessions, which read .claude/skills.
 // lint: list the problems the rules' checks find in open issues. Needs no configuration repo.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LinearClient } from "@linear/sdk";
 import { Command } from "commander";
@@ -22,13 +24,20 @@ import {
   templateProvider,
   workflowStateProvider,
 } from "./linear/providers.ts";
-import { openIssuesIn } from "./linear/issues.ts";
+import { openIssuesIn, workspaceIn } from "./linear/workspace.ts";
 import { resourcesIn, skillsIn } from "./manifests.ts";
-import { problemsIn, rulesFor } from "./rules.ts";
+import { problemsIn, rulesFor, starterConfig } from "./rules.ts";
+
+function linearFor(env: NodeJS.ProcessEnv): LinearClient {
+  if (!env.LINEAR_API_KEY)
+    throw new Error(
+      "LINEAR_API_KEY is not set.\n  Create a personal API key in Linear: Settings → Security & access → Personal API keys.\n  Then run: export LINEAR_API_KEY=lin_api_…",
+    );
+  return new LinearClient({ apiKey: env.LINEAR_API_KEY });
+}
 
 function kindsFor(env: NodeJS.ProcessEnv): Kinds {
-  if (!env.LINEAR_API_KEY) throw new Error("Set LINEAR_API_KEY to a personal API key (Settings → Security & access → Personal API keys)");
-  const linear = new LinearClient({ apiKey: env.LINEAR_API_KEY });
+  const linear = linearFor(env);
   return {
     providers: [
       organizationProvider(linear),
@@ -100,8 +109,7 @@ program
   });
 
 program.command("lint").description("List the problems the rules' checks find in open issues").action(async () => {
-  if (!process.env.LINEAR_API_KEY) throw new Error("Set LINEAR_API_KEY to a personal API key (Settings → Security & access → Personal API keys)");
-  const issues = await openIssuesIn(new LinearClient({ apiKey: process.env.LINEAR_API_KEY }));
+  const issues = await openIssuesIn(linearFor(process.env));
   const problems = problemsIn(issues, rulesFor(paths().root), new Date());
   for (const problem of problems) console.log(`${problem.subject.padEnd(18)} ${problem.severity.padEnd(6)} ${problem.message}  ${problem.rule}`);
   const errors = problems.filter((problem) => problem.severity === "error").length;
@@ -109,22 +117,57 @@ program.command("lint").description("List the problems the rules' checks find in
   if (errors) process.exitCode = 1;
 });
 
+// Writes every skill to folder/<name>/SKILL.md and returns the paths written. Linear gives its agent
+// the workspace guidance; a laptop session reads it from the skill.
+function writeSkills(root: string, folder: string): string[] {
+  const guidance = resourcesIn(root)
+    .filter((resource) => resource.kind === "WorkspaceGuidance")
+    .map((resource) => String(resource.spec.text).trim());
+  return skillsIn(root).map((skill) => {
+    mkdirSync(join(folder, skill.name), { recursive: true });
+    const text = guidance.length ? `${skill.text}\n## Workspace guidance\n\n${guidance.join("\n\n")}\n` : skill.text;
+    writeFileSync(join(folder, skill.name, "SKILL.md"), text);
+    return join(folder, skill.name, "SKILL.md");
+  });
+}
+
 program
   .command("skills [folder]")
   .description("Write every skill, with the protocol and the workspace guidance, for laptop sessions")
   .action((folder = join(paths().root, ".claude", "skills")) => {
-    const { root } = paths();
-    // Linear gives its agent the workspace guidance; a laptop session reads it from the skill.
-    const guidance = resourcesIn(root)
-      .filter((resource) => resource.kind === "WorkspaceGuidance")
-      .map((resource) => String(resource.spec.text).trim());
-    for (const skill of skillsIn(root)) {
-      mkdirSync(join(folder, skill.name), { recursive: true });
-      const text = guidance.length ? `${skill.text}\n## Workspace guidance\n\n${guidance.join("\n\n")}\n` : skill.text;
-      writeFileSync(join(folder, skill.name, "SKILL.md"), text);
-      console.log(`  wrote ${join(folder, skill.name, "SKILL.md")}`);
-    }
+    for (const path of writeSkills(paths().root, folder)) console.log(`  wrote ${path}`);
   });
+
+program.command("init").description("Set Canola up in this folder, check the Linear key and show what to run next").action(async () => {
+  const { root } = paths();
+  const linear = linearFor(process.env);
+  const workspace = await workspaceIn(linear).catch((error: Error) => {
+    throw new Error(`Linear refused LINEAR_API_KEY: ${error.message}`);
+  });
+  console.log(`✓ Signed in to ${workspace.organization} as ${workspace.person}`);
+
+  if (existsSync(join(root, "canola.yaml"))) console.log("✓ Kept your canola.yaml");
+  else {
+    writeFileSync(join(root, "canola.yaml"), starterConfig());
+    console.log("✓ Wrote canola.yaml, listing every rule and its options");
+  }
+  console.log(`✓ Wrote ${writeSkills(root, join(root, ".claude", "skills")).length} skills to .claude/skills`);
+
+  const rules = rulesFor(root);
+  const issues = await openIssuesIn(linear);
+  const problems = problemsIn(issues, rules, new Date());
+  console.log(`✓ Found ${problems.length} problems in ${issues.length} open issues`);
+
+  for (const team of workspace.teams.filter((team) => !team.hasWorkstreams))
+    console.log(
+      `\n! ${team.key} has no Workstream labels. Reconcile declines every issue that fits no Workstream, so it would cancel all of ${team.key}'s Triage.\n  Add them before you run Reconcile: https://github.com/zacchaeuschok/canola-linear/blob/main/docs/configure.md#workstream-labels`,
+    );
+
+  const canola = existsSync(join(root, "node_modules", "canola")) ? "npx canola" : "npx github:zacchaeuschok/canola-linear";
+  const fixable = problems.find((problem) => /^[A-Z]+-\d+$/.test(problem.subject) && rules.find((rule) => rule.id === problem.rule)?.fixable);
+  console.log(`\nNext:\n  ${canola} lint`);
+  if (fixable) console.log(`  claude "Use the reconcile skill on ${fixable.subject}"`);
+});
 
 program.parseAsync().catch((error) => {
   console.error(`canola: ${error.message}`);

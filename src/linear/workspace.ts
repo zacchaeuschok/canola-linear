@@ -1,6 +1,30 @@
-// Reads the open issues that lint checks. Linear closes an issue as completed, canceled or duplicate.
+// Reads what init and lint need from Linear: who the key belongs to, each team's Workstream group,
+// and the open issues. Linear closes an issue as completed, canceled or duplicate.
 import type { LinearClient } from "@linear/sdk";
 import type { Issue } from "../rules.ts";
+
+const workspaceQuery = `query {
+  viewer { name }
+  organization { name }
+  teams { nodes { key labels(filter: { name: { eq: "Workstream" } }) { nodes { isGroup } } } }
+}`;
+
+type Workspace = { person: string; organization: string; teams: { key: string; hasWorkstreams: boolean }[] };
+
+/** Who the API key acts as, in which workspace, and whether each team has a Workstream label group. */
+export async function workspaceIn(linear: LinearClient): Promise<Workspace> {
+  const data = (
+    await linear.client.rawRequest<
+      { viewer: { name: string }; organization: { name: string }; teams: { nodes: { key: string; labels: { nodes: { isGroup: boolean }[] } }[] } },
+      Record<string, never>
+    >(workspaceQuery, {})
+  ).data!;
+  return {
+    person: data.viewer.name,
+    organization: data.organization.name,
+    teams: data.teams.nodes.map((team) => ({ key: team.key, hasWorkstreams: team.labels.nodes.some((label) => label.isGroup) })),
+  };
+}
 
 const query = `query($after: String) {
   issues(first: 100, after: $after, filter: { state: { type: { nin: ["triage", "completed", "canceled", "duplicate"] } } }) {

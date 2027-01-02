@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 import { z } from "zod";
 
 const canolaRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -25,7 +25,8 @@ const Front = z
 
 const Severity = z.enum(["off", "warn", "error"]);
 const Setting = z.union([Severity, z.tuple([Severity, z.record(z.string(), z.unknown())])]);
-const Config = z.object({ extends: z.string().optional(), rules: z.record(z.string(), Setting).default({}) }).strict();
+// rules may hold only comments, as in the file init writes, which YAML reads as null.
+const Config = z.object({ extends: z.string().optional(), rules: z.record(z.string(), Setting).nullish() }).strict();
 
 export type Rule = {
   id: string;
@@ -56,11 +57,27 @@ function settingsOf(path: string): Map<string, z.infer<typeof Setting>> {
   // extends names one of Canola's configs, such as recommended, or a .yaml file beside this one.
   const base = config.extends?.endsWith(".yaml") ? join(dirname(path), config.extends) : join(canolaRoot, "configs", `${config.extends}.yaml`);
   const settings = config.extends ? settingsOf(base) : new Map();
-  for (const [id, setting] of Object.entries(config.rules)) {
+  for (const [id, setting] of Object.entries(config.rules ?? {})) {
     const earlier = settings.get(id);
     settings.set(id, typeof setting === "string" && Array.isArray(earlier) ? [setting, earlier[1]] : setting);
   }
   return settings;
+}
+
+const recommendedPath = join(canolaRoot, "configs", "recommended.yaml");
+
+// Every rule file in rules/, in id order, with its frontmatter checked.
+function ruleFiles(): { id: string; front: z.infer<typeof Front>; body: string }[] {
+  const folder = join(canolaRoot, "rules");
+  return readdirSync(folder)
+    .filter((file) => file.endsWith(".md"))
+    .sort()
+    .map((file) => {
+      const id = file.slice(0, -3);
+      const match = readFileSync(join(folder, file), "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+      if (!match) throw new Error(`rules/${file} needs frontmatter between --- lines`);
+      return { id, front: Front.parse(parse(match[1])), body: match[2].trim() };
+    });
 }
 
 /**
@@ -70,25 +87,49 @@ function settingsOf(path: string): Map<string, z.infer<typeof Setting>> {
  */
 export function rulesFor(root: string): Rule[] {
   const configPath = join(root, "canola.yaml");
-  const settings = settingsOf(existsSync(configPath) ? configPath : join(canolaRoot, "configs", "recommended.yaml"));
-  const folder = join(canolaRoot, "rules");
-  const ids = readdirSync(folder).filter((file) => file.endsWith(".md")).map((file) => file.slice(0, -3)).sort();
-  const unknown = [...settings.keys()].filter((id) => !ids.includes(id));
+  const settings = settingsOf(existsSync(configPath) ? configPath : recommendedPath);
+  const files = ruleFiles();
+  const unknown = [...settings.keys()].filter((id) => !files.some((file) => file.id === id));
   if (unknown.length) throw new Error(`canola.yaml names no rule: ${unknown.join(", ")}`);
-  return ids.flatMap((id) => {
+  return files.flatMap(({ id, front, body }) => {
     const setting = settings.get(id) ?? "off";
     const [severity, overrides] = typeof setting === "string" ? [setting, {}] : setting;
     if (severity === "off") return [];
-    const match = readFileSync(join(folder, `${id}.md`), "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-    if (!match) throw new Error(`rules/${id}.md needs frontmatter between --- lines`);
-    const front = Front.parse(parse(match[1]));
     const options = { ...front.defaultOptions, ...overrides };
-    const text = match[2].trim().replace(/\{\{(\w+)\}\}/g, (_, name: string) => {
+    const text = body.replace(/\{\{(\w+)\}\}/g, (_, name: string) => {
       if (!(name in options)) throw new Error(`rules/${id}.md uses {{${name}}}, which is not an option`);
       return phrase(options[name]);
     });
     return [{ id, fixable: Boolean(front.fixable), severity, options, text }];
   });
+}
+
+/**
+ * The canola.yaml that init writes: it extends recommended, and lists every rule as a commented
+ * line at its recommended severity with its default options, so each setting can be seen and
+ * changed in place, as tsc --init lists every compiler option.
+ */
+export function starterConfig(): string {
+  const recommended = settingsOf(recommendedPath);
+  const lines = ruleFiles().map(({ id, front }) => {
+    const severity = recommended.get(id) ?? "off";
+    const setting = Object.keys(front.defaultOptions).length ? stringify([severity, front.defaultOptions], { collectionStyle: "flow", lineWidth: 0 }).trim() : severity;
+    return `\n  # ${front.fixable ? "🔧" : "💡"} ${front.description}\n  # ${id}: ${setting}`;
+  });
+  return [
+    "# Which of Canola's rules are on. Every rule is listed below at its recommended severity,",
+    "# with its default options. Uncomment a line to change it.",
+    "#   error  lint reports it and exits with 1",
+    "#   warn   lint reports it and exits with 0",
+    "#   off    the skills and lint ignore it",
+    "# 🔧 Canola fixes it.  💡 Canola asks a person.",
+    "# The skills carry a copy of these rules: run `canola apply` or `canola skills` after a change.",
+    "# Every rule: https://github.com/zacchaeuschok/canola-linear/blob/main/docs/rules.md",
+    "extends: recommended",
+    "rules:",
+    ...lines,
+    "",
+  ].join("\n");
 }
 
 /** The Rules section every skill ends with: each enabled rule, whether it is fixed or asked, and its text. */

@@ -1,6 +1,6 @@
 import type { LinearClient } from "@linear/sdk";
 import { describe, expect, it } from "vitest";
-import { openIssuesIn } from "../src/linear/issues.ts";
+import { openIssuesIn } from "../src/linear/workspace.ts";
 
 describe("open issues", () => {
   it("asks Linear only for issues not closed as completed, canceled or duplicate, and out of Triage", async () => {

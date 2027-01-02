@@ -1,6 +1,6 @@
 {
   "name": "canola",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "ESLint for a Linear workspace: rules, agent skills that fix or ask about them, a linter, and optional settings as code.",
   "private": true,
   "type": "module",

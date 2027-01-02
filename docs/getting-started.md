@@ -1,91 +1,118 @@
 # Getting started
 
-Canola finds and fixes problems in a Linear workspace's issues and projects. Its rules say what a
-good issue looks like. `canola lint` finds the issues that break them. Agent skills fix them or ask
-the right person.
+Set up takes five minutes and changes nothing in Linear. At the end you see every problem in your
+open issues, and one command that fixes the first.
 
-## Prerequisites
+## Before you start
 
-- Node.js 22.18 or later.
-- A Linear personal API key, from Settings → Security & access.
-- To run the skills, either Linear Automations, on Linear's Business and Enterprise plans, or
-  Claude Code with MCP servers for Linear and your sources.
+- **Node.js 22.18 or later.** Check with `node --version`.
+- **A Linear personal API key.** Create one in Linear under Settings → Security & access →
+  Personal API keys. Canola acts as you, so Linear records its changes under your name.
+- **Claude Code**, to run the skills on your laptop. Linear Automations can run them later for the
+  whole team.
 
-## Quick start
+## 🤖 Set up with your coding agent
 
-See which issues break the rules today. This reads Linear and changes nothing:
+Paste this into Claude Code, Codex or Cursor:
 
-```sh
-export LINEAR_API_KEY=lin_api_…
-npx github:zacchaeuschok/canola-linear lint
+```text
+Set up Canola for my Linear workspace. Read
+https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/getting-started.md
+and follow "For coding agents" exactly. Stop and tell me when a step needs me.
 ```
 
-Then let an agent fix one:
+The agent runs every step it can. It stops for the one thing only you can do: creating the API key.
 
-```sh
-npx github:zacchaeuschok/canola-linear skills
-claude "Use the reconcile skill on ENG-1337"
-```
+## 🧑‍💻 Set up yourself
 
-## Configuration
+1. **Set your key** in the terminal you will use:
 
-Without a configuration file, every rule is on with its default options. To change that, add
-`canola.yaml` to the folder you run Canola from:
+   ```sh
+   export LINEAR_API_KEY=lin_api_…
+   ```
 
-```yaml
-extends: recommended
-rules:
-  drift: off
-  work-in-progress: [warn, { max: 3 }]
-```
+2. **Run `init`** in an empty folder, or in your team's configuration repo:
 
-`drift` and `work-in-progress` are names of [rules](rules.md). The first value is the severity:
+   ```sh
+   npx github:zacchaeuschok/canola-linear init
+   ```
 
-- `"off"`: turn the rule off. The skills ignore it.
-- `"warn"`: turn the rule on. `lint` still exits with 0.
-- `"error"`: turn the rule on. `lint` exits with 1.
+   ```
+   ✓ Signed in to Acme as Sam Lee
+   ✓ Wrote canola.yaml, listing every rule and its options
+   ✓ Wrote 5 skills to .claude/skills
+   ✓ Found 23 problems in 84 open issues
 
-The object after the severity sets the rule's options. Run `canola skills` or `canola apply` again
-after each change, because the skills carry a copy of the rules.
+   Next:
+     npx github:zacchaeuschok/canola-linear lint
+     claude "Use the reconcile skill on ENG-1337"
+   ```
 
-## Set up a configuration repo
+3. **See every problem** with `lint`:
 
-A configuration repo pins Canola's version, holds your rules and, optionally, keeps Linear's
-settings in git. It is how a team runs Canola every day.
+   ```
+   ENG-1337   error  starts with "Rotate", not one of Decide, Ship, Fix, Secure, Submit, Meet  title-verb
+   Sam Lee    warn   has 6 issues started, over 2: ENG-1330, ENG-1329, …                        work-in-progress
 
-1. Create the repo and install Canola:
+   23 problems (15 errors, 8 warnings) in 84 open issues
+   ```
+
+4. **Fix one issue** with the command `init` printed. Claude Code asks before each save to Linear,
+   unless you have allowed its Linear tools.
+
+`init` only writes what is missing. Run it again at any time to see where setup stands.
+
+## 👥 Set it up for your team
+
+A configuration repo pins Canola's version and holds the team's rules. Automations then run the
+skills every day.
+
+1. **Create the repo and install Canola:**
 
    ```sh
    mkdir linear-config && cd linear-config && git init && npm init -y
    npm install github:zacchaeuschok/canola-linear
+   npx canola init
    ```
 
-2. Add `canola.yaml`, as above.
-3. Add `linear/labels.yaml` with a Workstream label for each kind of work the team tracks.
-   [Configure](configure.md#workstream-labels) shows the format, and
-   [`examples/engineering`](../examples/engineering) has a full set.
-4. Add `linear/skills.yaml` to share each skill with the team its Automation will run in.
-   [Integrations](integrations.md#linear-automations) shows how.
-5. Adopt what already exists, check the plan and apply it:
+2. **Add Workstream labels** to each team. They say which work Canola admits from Triage.
+   [`examples/engineering`](../examples/engineering) has a full set to copy into `linear/`.
+3. **Share the skills** with the team that will run them, in `linear/skills.yaml`.
+   [Integrations](integrations.md#linear-automations) shows the format.
+4. **Check and apply:**
 
    ```sh
-   npx canola import
-   npx canola plan
-   npx canola apply
+   npx canola import   # adopt the labels and teams you already have
+   npx canola plan     # see what would change
+   npx canola apply    # store the skills and labels in Linear
    ```
 
-6. Take the steps `plan` lists under "Set by hand", such as pasting the house style and creating
-   each Automation. Then record each one:
+5. **Take the steps `plan` lists** under "Set by hand", such as creating each Automation. Then
+   record each one with `npx canola complete Automation/reconcile`.
+6. **Commit** everything except `node_modules` and `.claude/skills`.
 
-   ```sh
-   npx canola complete Automation/reconcile
-   ```
+## 🩺 Troubleshooting
 
-7. Commit everything except `node_modules` and `.claude/skills`.
+- **`LINEAR_API_KEY is not set`:** create the key and export it in the same terminal.
+- **`Linear refused LINEAR_API_KEY`:** the key was revoked or mistyped. Create a new one.
+- **`! ENG has no Workstream labels`:** add them before you run Reconcile. Without them, Reconcile
+  declines every issue in that team's Triage.
+- **An Automation cannot find a skill:** the skill is not shared with the Automation's team. Add
+  it to `linear/skills.yaml` and run `canola apply`.
 
-## Next steps
+## For coding agents
 
-- Read [Core concepts](core-concepts.md) to see how the parts fit together.
-- Adjust the [rules](rules.md) and the other settings in [Configure](configure.md).
-- Learn the [command line](command-line-interface.md).
-- Schedule the skills with [Integrations](integrations.md).
+Follow these steps in order. Never ask the user to paste the API key into the chat.
+
+1. **Check Node.** Run `node --version`. Require 22.18 or later.
+2. **Check the key.** Run `[ -n "$LINEAR_API_KEY" ] && echo set`. If it is not set, stop. Tell the
+   user to create a personal API key in Linear under Settings → Security & access, and to run
+   `export LINEAR_API_KEY=…` in this terminal. Wait until they confirm.
+3. **Run `npx github:zacchaeuschok/canola-linear init`** in the folder the user chose, or in the
+   current folder. It changes nothing in Linear.
+4. **Read every line `init` prints.** Report each line that starts with `!` to the user. Do not
+   run Reconcile on a team that has no Workstream labels.
+5. **Run `npx github:zacchaeuschok/canola-linear lint`.** Summarise the problems by rule, with a
+   count for each.
+6. **Offer to fix the issue `init` named** with the reconcile skill. Show the user each change and
+   save it to Linear only after they agree.

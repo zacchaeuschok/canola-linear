@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { problemsIn, rulesFor, rulesSection, type Issue } from "../src/rules.ts";
+import { problemsIn, rulesFor, rulesSection, starterConfig, type Issue } from "../src/rules.ts";
 
 function repo(config?: string): string {
   const root = mkdtempSync(join(tmpdir(), "canola-"));
@@ -25,6 +25,12 @@ const issue = (fields: Partial<Issue>): Issue => ({
 const today = new Date("2027-01-04T00:00:00Z");
 
 describe("rules", () => {
+  it("writes a starter canola.yaml that changes nothing until a line is uncommented", () => {
+    expect(rulesFor(repo(starterConfig()))).toEqual(rulesFor(repo()));
+    const uncommented = starterConfig().replace(/^  # ([a-z-]+: .*)$/gm, "  $1");
+    expect(rulesFor(repo(uncommented))).toEqual(rulesFor(repo()));
+  });
+
   it("turns on every rule at the recommended severity when a team has no canola.yaml", () => {
     const rules = rulesFor(repo());
     expect(rules.find((rule) => rule.id === "title-verb")).toMatchObject({ severity: "error", fixable: true });

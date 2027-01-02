@@ -1,25 +1,21 @@
 # Core concepts
 
-This page describes each part of Canola, what it is made of and where it runs.
+Canola is ESLint for a Linear workspace. Rules say what a good issue looks like. Agent skills fix
+the issues that break them, or ask the one person who can.
 
-## What is Canola?
+## Canola runs in two places
 
-Canola is a configurable linter for a Linear workspace. It finds and fixes problems in your issues
-and projects. A problem can be an issue with no owner, a title that says nothing, work that has not
-moved for a week, or a project nobody has updated.
+- **The `canola` command** runs on your laptop or in CI.
+  - `init` sets Canola up and `lint` lists problems. Neither changes Linear.
+  - `skills` and `apply` build the skills, and `apply` stores them in Linear.
+- **The skills** run inside an agent: Linear's own agent, or Claude Code.
+  - They read your issues, Slack, email and meeting notes.
+  - They save fixes to Linear and ask people questions in Slack.
 
-ESLint reads code and runs rules written in JavaScript. Canola's rules are about work, and most of
-them need judgement, so an agent applies them. Canola has two runtimes:
+## A rule is one Markdown file
 
-- **The `canola` command** runs on your laptop or in CI. It checks the rules that code can check,
-  and it writes the skills.
-- **Agent skills** run in Linear's agent or in Claude Code. They apply every rule: they fix what
-  they can and ask a person about the rest.
-
-## Rules
-
-A rule says what a good issue or project looks like. Each rule is one Markdown file in `rules/`.
-Here is `rules/stuck.md`, shortened:
+Each rule in `rules/` has settings at the top and plain English below. The agent reads the English.
+`{{waiting}}` becomes the option's value.
 
 ```markdown
 ---
@@ -27,121 +23,78 @@ description: An open issue has stopped moving.
 hasSuggestions: true
 defaultOptions:
   waiting: 3
-  started: 5
 ---
-An open issue is stuck when it is Waiting with no change for {{waiting}} working days, or started
-with no change for {{started}} working days.
+An open issue is stuck when it is Waiting with no change for {{waiting}} working days.
 Suggest to the assignee one question with clear choices.
 ```
 
-The frontmatter follows ESLint's rule `meta`. The body is the rule in plain English, for an agent
-to read. `{{waiting}}` is replaced by the option's value.
+Every rule is one of two kinds:
 
-Seven rules also have a check written in code, in `src/rules.ts`. `canola lint` runs those seven.
-[Rules](rules.md) lists every rule and marks the seven.
+- 🔧 **Canola fixes it.** A skill saves the fix without asking anyone.
+  - `owner`: Reconcile assigns the owner your house style names for the issue's workstream.
+  - `project-update`: Report posts an update when the last one is more than six days old.
+- 💡 **Canola asks a person.** The fix needs someone's choice, so a skill asks them one question.
+  - `overdue`: Remind asks in Slack, "Ship the Acme demo: due 7 Jan. Done, or what is the new
+    date?"
+  - Their reply is saved on the issue.
 
-### Rule fixes
+🔍 Seven rules also have a check in code, which `lint` runs. The other six need an agent's
+judgement. [Rules](rules.md) marks each one.
 
-A rule marked `fixable: true` has a fix that a skill saves without asking anyone. When an issue has
-no assignee, Reconcile assigns the owner your house style names for its workstream. When a project's
-latest update is more than six days old, Report posts a new one.
+## `canola.yaml` turns rules on
 
-### Rule suggestions
-
-A rule marked `hasSuggestions: true` needs a person's choice. A skill asks that person one
-question. Remind asks in Slack: "Ship the Acme demo: due 7 Jan. Done, or what is the new date?"
-The person's reply is saved on the issue.
-
-## Configuration file
-
-`canola.yaml` says which rules are on, at what severity, and with which options. It plays the part
-of `eslint.config.js`:
+`canola.yaml` plays the part of `eslint.config.js`. `init` writes one that lists every rule at its
+recommended severity:
 
 ```yaml
 extends: recommended
 rules:
-  drift: off
-  work-in-progress: [warn, { max: 3 }]
+  # 💡 An open issue has stopped moving.
+  # stuck: [ warn, { waiting: 3, started: 5, unanswered: 2 } ]
 ```
 
-Without a `canola.yaml`, Canola uses `recommended`. [Configure](configure.md) covers every setting.
+- **Uncomment a line** to change that rule.
+- **`extends`** starts from `recommended`, or from another `.yaml` file beside this one. Several
+  teams can share one set of rules that way.
 
-## Shareable configurations
+## Skills carry a copy of the rules
 
-`extends` starts from another configuration. `recommended` is in `configs/recommended.yaml`, and
-it turns every rule on. `extends: shared.yaml` starts from a file beside this one, so several teams
-can share one set of rules.
+ESLint reads its config file every time it runs. Linear's agent cannot read your repository, so
+Canola writes the rules into each skill.
 
-## Skills
+- **`canola skills` and `canola apply`** build each skill from three parts:
+  1. the skill's own steps, from `skills/<name>/SKILL.md`;
+  2. a Rules section, with every enabled rule and its options filled in;
+  3. the protocol, from `skills/protocol.md`.
+- **After you change `canola.yaml`,** run `apply` to update the skills in Linear, or `skills` to
+  update them on your laptop. Until then, the skills follow the old rules.
+- **On a laptop,** `canola skills` also adds your workspace guidance. Linear gives its own agent
+  that text directly.
 
-A skill is a set of instructions that an agent follows, in a `SKILL.md` file in the
-[Agent Skills](https://agentskills.io) format. Linear's agent and Claude Code both read this format.
-Canola ships five skills:
+## Five skills do the work
 
 - **Capture** files new work in Triage from Slack, email, meetings and pull requests.
-- **Reconcile** admits issues from Triage and saves the fixes for issue rules.
-- **Report** saves the fixes for project rules and posts each project's update.
-- **Remind** asks people in one Slack thread about the issues that need their answer.
-- **Brief** sends one person a morning message about what needs them today.
+- **Reconcile** admits issues from Triage and saves the 🔧 fixes for issues.
+- **Report** saves the 🔧 fixes for projects and posts each project's update.
+- **Remind** 🧪 asks people in one Slack thread about the 💡 issues that need their answer.
+- **Brief** 🧪 sends one person a morning message about what needs them today.
 
-[Skills](skills.md) describes each one.
+[Skills](skills.md) describes each one. 🧪 marks a beta.
 
-### How rules reach a skill
+## The protocol stops writers undoing each other
 
-ESLint reads its configuration file every time it runs. An agent in Linear cannot read your
-repository, so Canola writes the configuration into the skill itself.
+People, Git automations, integrations and Canola all save to one workspace.
 
-`canola skills` and `canola apply` build each skill from three parts:
+- **Each skill records what it saved** in a `Canola saved` line on the issue.
+- **It changes a field only while the field still holds that value.** A person's edit always wins.
+- **Kubernetes does the same** with server-side apply, which records who owns each field.
 
-1. The skill's own steps, from `skills/<name>/SKILL.md`.
-2. A Rules section with each enabled rule and its options filled in, from `canola.yaml`.
-3. The protocol, from `skills/protocol.md`.
+## Linear's settings can live in git
 
-For example, with `stuck: [warn, { waiting: 5 }]` in `canola.yaml`, every skill ends with this
-text:
+This part is optional. A configuration repo can declare teams, labels, statuses, templates, views
+and skills in `linear/*.yaml`.
 
-```markdown
-## Rules
+- `canola plan` shows what would change.
+- `canola apply` changes Linear to match.
 
-### stuck (suggest)
-
-An open issue is stuck when it is Waiting with no change for 5 working days, ...
-
-## Protocol
-...
-```
-
-`canola skills` also adds your workspace guidance at the end, because Linear gives its own agent
-that text and Claude Code has no other way to read it.
-
-After you change `canola.yaml`, run `canola apply` again to update the skills in Linear, or
-`canola skills` to update the copies on your laptop. Until then, the skills keep the old rules.
-
-## Protocol
-
-Many writers save to one Linear workspace at the same time: people, Git automations, integrations
-and Canola's skills. The protocol says how a skill saves without undoing anyone else's work. Each
-skill records the values it saved in a `Canola saved` line on the issue. It changes a field only
-while the field still holds that value, so an edit by a person always wins. Kubernetes tracks
-field owners the same way, with server-side apply.
-
-## Settings as code
-
-Canola can also keep Linear's own settings in git: teams, labels, statuses, templates, views and
-the skills themselves. `canola plan` shows what would change, and `canola apply` changes it. This
-is optional. [Settings as code](settings.md) lists every kind of setting it manages.
-
-## Integrations
-
-ESLint runs in editors, Git hooks and CI. Canola runs in these places:
-
-- **Linear Automations** run each skill on a schedule.
-- **Claude Code**, or any agent that reads Agent Skills, runs a skill on your laptop or a server.
-- **CI** runs `canola lint`, and `canola plan` and `canola apply` for settings as code.
-
-[Integrations](integrations.md) shows how to set up each one, and what runs at each time of day.
-
-## Command line
-
-The `canola` command has six commands: `lint`, `skills`, `import`, `plan`, `apply` and `complete`.
-[Command line](command-line-interface.md) describes each one.
+[Settings as code](settings.md) lists every kind of setting.

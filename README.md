@@ -7,9 +7,12 @@
 [Command line](docs/command-line-interface.md) |
 [Integrations](docs/integrations.md)
 
-Canola keeps your Linear issues up to date with what your team says and does. It works like ESLint
-for a Linear workspace: rules say what a good issue looks like, `lint` finds the issues that break
-them, and agent skills fix them or ask the right person.
+Canola is ESLint for a Linear workspace. It keeps your issues up to date with what your team says
+and does.
+
+- 📏 **Rules** say what a good issue looks like.
+- 🔍 **`lint`** lists the issues that break them.
+- 🔧 **Agent skills** fix what they can, and 💡 ask the one person who can fix the rest.
 
 ## One issue, start to finish
 
@@ -20,39 +23,40 @@ them, and agent skills fix them or ask the right person.
 
 Fixes are saved without asking anyone. Questions go to the one person who can answer them.
 
-## Installation and usage
+## Quick start
 
-Canola needs Node.js 22.18 or later and a Linear personal API key, from Settings → Security & access.
-
-See which issues break the rules today. This reads Linear and changes nothing:
+Set your Linear personal API key, from Settings → Security & access, then run `init`. It changes
+nothing in Linear.
 
 ```sh
 export LINEAR_API_KEY=lin_api_…
-npx github:zacchaeuschok/canola-linear lint
+npx github:zacchaeuschok/canola-linear init
 ```
 
 ```
-ENG-1337   error  starts with "Rotate", not one of Decide, Ship, Fix, Secure, Submit, Meet  title-verb
-Sam Lee    warn   has 6 issues started, over 2: ENG-1330, ENG-1329, …                        work-in-progress
+✓ Signed in to Acme as Sam Lee
+✓ Wrote canola.yaml, listing every rule and its options
+✓ Wrote 5 skills to .claude/skills
+✓ Found 23 problems in 84 open issues
 
-23 problems (15 errors, 8 warnings) in 84 open issues
+Next:
+  npx github:zacchaeuschok/canola-linear lint
+  claude "Use the reconcile skill on ENG-1337"
 ```
 
-Then let an agent fix them. This writes the skills to `.claude/skills`:
+🤖 **Or let your coding agent do it.** Paste this into Claude Code, Codex or Cursor:
 
-```sh
-npx github:zacchaeuschok/canola-linear skills
-claude "Use the reconcile skill on ENG-1337"
+```text
+Set up Canola for my Linear workspace. Read
+https://raw.githubusercontent.com/zacchaeuschok/canola-linear/main/docs/getting-started.md
+and follow "For coding agents" exactly. Stop and tell me when a step needs me.
 ```
 
-To keep the workspace right every day, run each skill on a schedule with a Linear Automation or
-cron. [Integrations](docs/integrations.md) shows the usual schedule, and
-[Getting started](docs/getting-started.md#set-up-a-configuration-repo) sets up a team's
-configuration repo.
+[Getting started](docs/getting-started.md) also sets Canola up for a whole team.
 
 ## Configuration
 
-Configure rules in `canola.yaml`, as in this example:
+`init` writes `canola.yaml` with every rule listed. Uncomment a line to change it:
 
 ```yaml
 extends: recommended
@@ -64,18 +68,16 @@ rules:
 `drift` and `work-in-progress` are names of [rules](docs/rules.md). The first value is the
 severity:
 
-- `"off"`: turn the rule off.
-- `"warn"`: turn the rule on. `lint` still exits with 0.
-- `"error"`: turn the rule on. `lint` exits with 1.
+- `"off"`: the skills and `lint` ignore the rule.
+- `"warn"`: `lint` reports it and exits with 0.
+- `"error"`: `lint` reports it and exits with 1.
 
-The object after the severity sets the rule's options, such as `max`. Without a `canola.yaml`, every
-rule is on with its default options. The skills carry a copy of the rules, so run `skills` or
-`apply` again after a change. [Configure](docs/configure.md) covers the other settings: which work
-Canola admits, your house style, and when each skill runs.
+The object after the severity sets the rule's options. The skills carry a copy of the rules, so run
+`skills` or `apply` after a change. [Configure](docs/configure.md) covers every other setting.
 
 ## Status
 
-- **Stable:** the rules, `lint`, Capture, Reconcile and Report.
-- **Beta:** Remind and Brief.
-- **Depends on Linear's betas:** Linear Agent and Automations, which Linear lists for Business and
+- ✅ **Stable:** the rules, `init`, `lint`, Capture, Reconcile and Report.
+- 🧪 **Beta:** Remind and Brief.
+- ⚠️ **Depends on Linear's betas:** Linear Agent, and Automations on Linear's Business and
   Enterprise plans.
